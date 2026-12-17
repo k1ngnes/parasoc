@@ -10,9 +10,11 @@ Parasoc is an open-source cross-platform streaming companion. Windows first, Lin
 
 Act as a senior engineering mentor. Explain reasoning, alternatives and trade-offs; implement incrementally; avoid large code dumps and speculative abstractions. Maintain secure IPC, dependency inversion and provider-independent logic. Challenge questionable decisions and distinguish planned from verified work. Discuss changes to accepted decisions first.
 
+For a delegated Codex increment, ask `parasoc-planner` for one roadmap change and its acceptance checks. Hand the approved plan to `parasoc-implementer` in a writable turn. Run `parasoc-reviewer` from a read-only turn. Address the findings, then run the acceptance checks. The roles live in `.codex/agents/`.
+
 ## Current state
 
-Milestone 0 is complete. The npm workspace, root lockfile and electron-vite desktop starter are in place. On Windows x64, the app passed type checks and the production build, and the development and built preview windows opened and closed cleanly. The [README](../README.md#windows-development) records the verified commands. Milestone 1 is Desktop Foundation.
+Milestone 0 is complete. The Milestone 1 pilot adds passive voice and chat placeholder windows. Type checking, the production build, and Windows smoke checks passed in dev and built preview. A manual borderless-windowed game test confirmed overlay visibility and mouse pass-through. A dedicated gameplay keyboard-focus check remains open. See the [README](../README.md#windows-development) for verification details.
 
 ## Open decisions
 
@@ -20,4 +22,4 @@ Cloud vendor, audio capture ownership, Python transport, persistence, OAuth deta
 
 ## Suggested first message in new chat
 
-We are beginning Milestone 1, Desktop Foundation. Use the project documentation and the verified desktop scaffold in `apps/desktop` as context. Start by reviewing the existing Electron process setup and proposing the first increment for a global toggle shortcut and separate overlay windows. Guide me one step at a time and explain each decision.
+We are working on Milestone 1, Desktop Foundation. Use the project documentation and `apps/desktop` as context. Start by reviewing the overlay pilot and its Windows verification status. Then propose the first increment for a global toggle shortcut. Guide me one step at a time and explain each decision.

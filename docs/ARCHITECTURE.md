@@ -6,7 +6,7 @@ Milestone 0 provides a verified desktop scaffold. The workflows and adapters bel
 
 Electron, React, TypeScript, npm workspaces; Python and faster-whisper for local recognition. Twitch first; Windows first.
 
-The desktop workspace uses electron-vite to build separate main, preload and renderer bundles. The scaffold opens one sandboxed window with context isolation enabled and renderer Node integration disabled. The preload script exposes no API yet.
+The desktop workspace uses electron-vite to build separate main, preload and renderer bundles. The main window and both overlay windows use sandboxed renderers with context isolation enabled and renderer Node integration disabled. The preload script exposes no API yet.
 
 ```mermaid
 flowchart TD
@@ -32,7 +32,9 @@ Chat: authenticate, select channel, subscribe to normalized messages, display th
 
 ## Windows and overlays
 
-Separate voice and chat windows. Prefer non-focus-stealing, transparent always-on-top windows; test click-through and multi-monitor/DPI behavior. Exclusive fullscreen and anti-cheat compatibility are not guaranteed. Electron globalShortcut is suitable for initial toggle shortcuts but does not expose key-release events; push-to-talk needs separate investigation.
+The desktop foundation pilot creates separate voice and chat windows in the primary display's work area. Each shares the main window's renderer bundle and selects its placeholder through an `overlay` query parameter. The windows are frameless, transparent, always on top, non-focusable and click-through. Main closes them when the main window closes.
+
+Windows smoke checks covered renderer startup, overlay focus at launch, and shutdown from the main window. A manual test confirmed that both overlays were visible and click-through in a game in borderless windowed mode. Keyboard focus during gameplay, multi-monitor behavior, and DPI behavior still need testing. Exclusive fullscreen and anti-cheat compatibility remain unverified. Electron's `globalShortcut` API supports toggle shortcuts. Push-to-talk needs separate investigation because that API has no key-release events.
 
 ## Security
 

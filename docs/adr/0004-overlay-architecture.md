@@ -1,6 +1,6 @@
 # ADR-0004: Separate overlay windows
 
-Status: Accepted (design decision; implementation unverified)
+Status: Accepted
 
 ## Context
 
@@ -17,3 +17,5 @@ Unified overlay or user-selectable layouts.
 ## Consequences
 
 Independent positioning and lifecycle; additional window coordination and focus management.
+
+The desktop foundation pilot implements separate passive windows. See the [README](../../README.md#windows-development) for verification results.

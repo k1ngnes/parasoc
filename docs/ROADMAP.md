@@ -5,7 +5,7 @@ Milestone 0 is complete and verified on Windows x64. See the [README](../README.
 | Milestone | Deliverable / exit criterion |
 |---|---|
 | 0. Repository | Complete. npm workspace root, Electron React TypeScript starter under `apps/desktop`, Git initialized, development and built preview verified on Windows |
-| 1. Desktop foundation | Global toggle shortcut and separate transparent windows; test over a real borderless game without stealing focus |
+| 1. Desktop foundation | Separate transparent placeholders passed Windows smoke checks. Visibility and click-through passed in a borderless-windowed game. Add a global toggle shortcut and verify keyboard focus during gameplay |
 | 2. Voice prototype | Capture audio, local faster-whisper transcription, preview, approval/cancel; no live messages yet |
 | 3. Chat core | Minimal provider contract and mock adapter; normalized incoming messages and approved outgoing messages |
 | 4. Twitch | Supported OAuth, receive/send, reconnect, secure credentials; one active channel |
@@ -15,6 +15,6 @@ Milestone 0 is complete and verified on Windows x64. See the [README](../README.
 
 ## Next implementation session
 
-Begin Milestone 1 with the global toggle shortcut and separate transparent voice and chat windows. Explain how Electron main, preload and renderer participate before implementing the shortcut. Verify focus behavior over a real borderless game.
+Plan the global toggle shortcut and explain how Electron main, preload and renderer participate. Verify that keyboard focus stays with the game when the shortcut toggles the overlays in borderless windowed mode.
 
 Test incrementally; introduce interfaces when they serve a real boundary. Keep documentation synchronized with accepted changes.
