@@ -1,0 +1,7 @@
+{
+  "name": "parasoc",
+  "private": true,
+  "workspaces": [
+    "apps/desktop"
+  ]
+}

@@ -1,10 +1,12 @@
 # Architecture
 
-Status: intended design, not implemented or validated.
+Milestone 0 provides a verified desktop scaffold. The workflows and adapters below describe the intended design.
 
 ## Stack and boundaries
 
 Electron, React, TypeScript, npm workspaces; Python and faster-whisper for local recognition. Twitch first; Windows first.
+
+The desktop workspace uses electron-vite to build separate main, preload and renderer bundles. The scaffold opens one sandboxed window with context isolation enabled and renderer Node integration disabled. The preload script exposes no API yet.
 
 ```mermaid
 flowchart TD
@@ -51,4 +53,4 @@ Create packages only when needed. npm workspaces manage JavaScript packages, not
 
 ## Proposed, not accepted implementation details
 
-Electron-vite starter; Twitch EventSub WebSockets for receiving and Send Chat Message API for sending (verify current documentation and auth constraints); JSON settings or SQLite depending on requirements; Python child process with stdio or authenticated local transport. Cloud vendor, credential library, audio format, hotkey semantics, test framework and packaging remain open.
+Twitch EventSub WebSockets for receiving and Send Chat Message API for sending (verify current documentation and auth constraints); JSON settings or SQLite depending on requirements; Python child process with stdio or authenticated local transport. Cloud vendor, credential library, audio format, hotkey semantics, test framework and packaging remain open.
