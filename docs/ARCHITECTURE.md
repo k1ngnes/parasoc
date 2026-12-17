@@ -1,0 +1,54 @@
+# Architecture
+
+Status: intended design, not implemented or validated.
+
+## Stack and boundaries
+
+Electron, React, TypeScript, npm workspaces; Python and faster-whisper for local recognition. Twitch first; Windows first.
+
+```mermaid
+flowchart TD
+  UI[Main UI and separate overlay renderers] <-->|Restricted preload IPC| Main[Electron main / composition root]
+  Main --> Core[Application workflows]
+  Core --> OS[Platform interfaces]
+  Core --> Audio[Audio capture interface]
+  Core --> Speech[Speech recognition interface]
+  Core --> Chat[Streaming provider interface]
+  Speech --> Local[Python faster-whisper adapter]
+  Speech --> Cloud[Cloud adapter]
+  Chat --> Twitch[Twitch adapter]
+  OS --> Windows[Windows / Electron APIs]
+```
+
+Arrows from core denote dependencies on contracts, not concrete adapters. Main wires implementations together. Keep core independent of Electron, Python and provider SDKs. Audio capture is separate from transcription; exact capture process is undecided. Renderer processes display state and issue restricted commands; privileged operations remain outside renderers.
+
+## Workflows
+
+Voice: idle → recording → transcribing → review → sending → idle. Cancellation and errors must be handled; reject stale transcription results and duplicate sends. Bind a draft to its intended channel and invalidate or reconfirm it if the channel changes.
+
+Chat: authenticate, select channel, subscribe to normalized messages, display them, send approved messages, handle reconnect and disconnect. One active channel. Provider-specific authentication and message formats stay inside adapters. Add capability abstractions only as needed.
+
+## Windows and overlays
+
+Separate voice and chat windows. Prefer non-focus-stealing, transparent always-on-top windows; test click-through and multi-monitor/DPI behavior. Exclusive fullscreen and anti-cheat compatibility are not guaranteed. Electron globalShortcut is suitable for initial toggle shortcuts but does not expose key-release events; push-to-talk needs separate investigation.
+
+## Security
+
+Enable context isolation and sandboxing where practical; disable renderer Node integration. Expose narrow preload APIs, validate IPC payloads and senders, and render untrusted chat as text. Store credentials using OS-backed protection, not plaintext settings. Never embed confidential OAuth client secrets in distributed clients. Confirm the supported Twitch desktop OAuth flow before implementation. Do not retain audio by default; disclose cloud processing and avoid logging credentials or transcripts. Secure any local speech-service transport and manage child-process lifecycle.
+
+## Intended repository layout
+
+```text
+apps/desktop/        Electron main, preload, React renderers
+packages/core/       Provider-independent workflows and contracts
+packages/providers/ Streaming and speech adapters
+packages/shared/    Shared types when justified
+services/speech/    Python local recognition
+docs/               Product, architecture, roadmap and ADRs
+```
+
+Create packages only when needed. npm workspaces manage JavaScript packages, not Python dependencies.
+
+## Proposed, not accepted implementation details
+
+Electron-vite starter; Twitch EventSub WebSockets for receiving and Send Chat Message API for sending (verify current documentation and auth constraints); JSON settings or SQLite depending on requirements; Python child process with stdio or authenticated local transport. Cloud vendor, credential library, audio format, hotkey semantics, test framework and packaging remain open.
