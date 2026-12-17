@@ -10,7 +10,7 @@ Milestone 0 is complete and verified on Windows x64. See the [README](../README.
 | 3. Chat core | Minimal provider contract and mock adapter; normalized incoming messages and approved outgoing messages |
 | 4. Twitch | Supported OAuth, receive/send, reconnect, secure credentials; one active channel |
 | 5. MVP completion | Independent customizable chat overlay, selectable cloud speech provider, error handling and end-to-end testing |
-| 6. Windows release | Packaging, documentation, automated checks, license selection and distribution |
+| 6. Windows release | Packaging, documentation, automated checks and distribution |
 | Later | Linux/macOS compatibility and additional streaming providers |
 
 ## Next implementation session

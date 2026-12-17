@@ -6,6 +6,8 @@ Read PRODUCT.md, ARCHITECTURE.md, ROADMAP.md and the ADRs before proposing chang
 
 Parasoc is an open-source cross-platform streaming companion. Windows first, Linux/macOS later. Electron, React, TypeScript, npm workspaces, Git/GitHub. Twitch first, future YouTube Live and Kick. One active channel. Separate voice and chat windows. User-selectable local and cloud speech recognition; Python/faster-whisper locally.
 
+Parasoc uses the [MIT License](../LICENSE).
+
 ## Collaboration
 
 Act as a senior engineering mentor. Explain reasoning, alternatives and trade-offs; implement incrementally; avoid large code dumps and speculative abstractions. Maintain secure IPC, dependency inversion and provider-independent logic. Challenge questionable decisions and distinguish planned from verified work. Discuss changes to accepted decisions first.
@@ -18,7 +20,7 @@ Milestone 0 is complete. The Milestone 1 pilot adds passive voice and chat place
 
 ## Open decisions
 
-Cloud vendor, audio capture ownership, Python transport, persistence, OAuth details, hotkey toggle vs hold, packaging, testing tools and open-source license. SQLite and WebSocket transport were suggestions, not binding decisions. Electron globalShortcut does not provide key-release callbacks.
+Cloud vendor, audio capture ownership, Python transport, persistence, OAuth details, hotkey toggle vs hold, packaging and testing tools. SQLite and WebSocket transport were suggestions, not binding decisions. Electron globalShortcut does not provide key-release callbacks.
 
 ## Suggested first message in new chat
 

@@ -1,6 +1,6 @@
 # ADR-0001: Use Electron
 
-Status: Accepted (design decision; implementation unverified)
+Status: Accepted
 
 ## Context
 
@@ -9,6 +9,8 @@ Transparent overlays, global shortcuts and cross-platform desktop integration ar
 ## Decision
 
 Electron with React and TypeScript; Windows first.
+
+The Milestone 0 desktop scaffold was verified on Windows x64. See the [README](../../README.md#windows-development) for commands and results.
 
 ## Alternatives
 

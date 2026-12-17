@@ -38,6 +38,7 @@ If documentation conflicts with the codebase, report the discrepancy rather than
 - Overlay architecture: separate voice and chat windows.
 - Repository structure: monorepo using npm workspaces.
 - Version control: Git and GitHub.
+- License: [MIT](LICENSE).
 
 ## Architectural principles
 
@@ -113,6 +114,5 @@ The following decisions require further evaluation:
 - Hotkey activation behavior.
 - Testing framework.
 - Packaging and distribution tools.
-- Open-source license.
 
 Electron's globalShortcut API does not expose key-release events. Do not assume it supports hold-to-record behavior directly.
