@@ -38,4 +38,8 @@ Verified on 2026-12-17 with Windows x64 (build 26300), Node.js 24.21.0, npm 12.2
 - [Decision records](docs/adr/)
 - [Development handoff](docs/PROJECT_CONTEXT.md)
 
-Windows is the first target. Linux and macOS support and license selection are planned.
+Windows is the first target. Linux and macOS support are planned.
+
+## License
+
+Parasoc is licensed under the [MIT License](LICENSE).
