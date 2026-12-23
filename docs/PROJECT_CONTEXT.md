@@ -16,7 +16,9 @@ For a delegated Codex increment, ask `parasoc-planner` for one roadmap change an
 
 ## Current state
 
-Milestone 0 is complete. The Milestone 1 pilot adds passive voice and chat placeholder windows. Type checking, the production build, and Windows smoke checks passed in dev and built preview. A manual borderless-windowed game test confirmed overlay visibility and mouse pass-through. A dedicated gameplay keyboard-focus check remains open. See the [README](../README.md#windows-development) for verification details.
+Milestones 0 and 1 are complete. The desktop app provides passive voice and chat placeholder windows with click-through and a global `Ctrl+Shift+F9` visibility toggle. Type checking and the production build passed. Windows smoke checks for the overlay pilot passed in dev and built preview. Manual borderless-windowed game tests confirmed overlay visibility, mouse pass-through and keyboard focus during both visibility transitions. See the [README](../README.md#windows-development) for verification details.
+
+Milestone 2, the voice prototype, is next. Its deliverable covers audio capture, local faster-whisper transcription, preview, approval and cancellation before live chat integration.
 
 ## Open decisions
 
@@ -24,4 +26,4 @@ Cloud vendor, audio capture ownership, Python transport, persistence, OAuth deta
 
 ## Suggested first message in new chat
 
-We are working on Milestone 1, Desktop Foundation. Use the project documentation and `apps/desktop` as context. Start by reviewing the overlay pilot and its Windows verification status. Then propose the first increment for a global toggle shortcut. Guide me one step at a time and explain each decision.
+We are starting Milestone 2, Voice Prototype. Use the project documentation and `apps/desktop` as context. Review the completed desktop foundation, then propose the first increment for microphone audio capture and recording lifecycle. Explain the trade-offs of the available approaches and guide me one step at a time.

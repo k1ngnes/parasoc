@@ -18,4 +18,4 @@ Unified overlay or user-selectable layouts.
 
 Independent positioning and lifecycle; additional window coordination and focus management.
 
-The desktop foundation pilot implements separate passive windows. See the [README](../../README.md#windows-development) for verification results.
+The completed desktop foundation implements separate passive windows and a global visibility shortcut. Both overlays can be hidden or restored while the game retains keyboard focus in borderless windowed mode on Windows. See the [README](../../README.md#windows-development) for verification results.

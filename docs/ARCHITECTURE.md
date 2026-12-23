@@ -1,6 +1,6 @@
 # Architecture
 
-Milestone 0 provides a verified desktop scaffold. The workflows and adapters below describe the intended design.
+Milestones 0 and 1 provide a verified Windows desktop scaffold and overlay foundation. The application workflows and provider adapters below describe the intended design.
 
 ## Stack and boundaries
 
@@ -32,9 +32,11 @@ Chat: authenticate, select channel, subscribe to normalized messages, display th
 
 ## Windows and overlays
 
-The desktop foundation pilot creates separate voice and chat windows in the primary display's work area. Each shares the main window's renderer bundle and selects its placeholder through an `overlay` query parameter. The windows are frameless, transparent, always on top, non-focusable and click-through. Main closes them when the main window closes.
+The desktop foundation creates separate voice and chat windows in the primary display's work area. Each shares the main window's renderer bundle and selects its placeholder through an `overlay` query parameter. The windows are frameless, transparent, always on top, non-focusable and click-through.
 
-Windows smoke checks covered renderer startup, overlay focus at launch, and shutdown from the main window. A manual test confirmed that both overlays were visible and click-through in a game in borderless windowed mode. Keyboard focus during gameplay, multi-monitor behavior, and DPI behavior still need testing. Exclusive fullscreen and anti-cheat compatibility remain unverified. Electron's `globalShortcut` API supports toggle shortcuts. Push-to-talk needs separate investigation because that API has no key-release events.
+Main owns both windows and registers the global `Ctrl+Shift+F9` visibility shortcut after their initial renderer load attempts finish. The shortcut toggles a shared visibility state and uses `hide()` and `showInactive()` to hide or restore the surviving overlays. Main destroys the overlays and unregisters the shortcut when the main window closes. The shortcut is handled directly in the main process.
+
+Windows smoke checks for the overlay pilot covered renderer startup, overlay focus at launch and shutdown from the main window. Manual borderless-windowed gameplay tests confirmed overlay visibility, mouse pass-through and retained keyboard focus when toggling visibility. Multi-monitor behavior, DPI behavior, exclusive fullscreen and anti-cheat compatibility remain unverified. Push-to-talk needs separate investigation because Electron's `globalShortcut` API has no key-release events.
 
 ## Security
 
