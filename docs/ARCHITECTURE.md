@@ -4,7 +4,7 @@ Milestones 0 and 1 provide a verified Windows desktop scaffold and overlay found
 
 ## Stack and boundaries
 
-Electron, React, TypeScript, npm workspaces; Python and faster-whisper for local recognition. Twitch first; Windows first.
+Electron, React, TypeScript, npm workspaces; Python and faster-whisper for local recognition. Twitch first. [Arch Linux is the primary development target](adr/0006-arch-linux-first.md), with Windows optimization planned later.
 
 The desktop workspace uses electron-vite to build separate main, preload and renderer bundles. The main window and both overlay windows use sandboxed renderers with context isolation enabled and renderer Node integration disabled. The preload script exposes no API yet.
 
@@ -19,10 +19,16 @@ flowchart TD
   Speech --> Local[Python faster-whisper adapter]
   Speech --> Cloud[Cloud adapter]
   Chat --> Twitch[Twitch adapter]
-  OS --> Windows[Windows / Electron APIs]
+  OS --> Desktop[Electron and platform APIs]
 ```
 
 Arrows from core denote dependencies on contracts, not concrete adapters. Main wires implementations together. Keep core independent of Electron, Python and provider SDKs. Audio capture is separate from transcription; exact capture process is undecided. Renderer processes display state and issue restricted commands; privileged operations remain outside renderers.
+
+## Proposed desktop migration
+
+[ADR-0005](adr/0005-tauri-migration.md) proposes replacing the Electron main process and preload bridge with a Rust host and Tauri 2 commands. The main window and both overlays would reuse the React and TypeScript frontend. Rust would own window lifecycle and shortcuts. Keep privileged operations in the host, restrict commands to the windows that need them and validate callers and inputs.
+
+The diagram and repository layout describe the Electron design pending the [Milestone 1.5 evaluation](ROADMAP.md#milestone-15-tauri-feasibility).
 
 ## Workflows
 
@@ -30,7 +36,7 @@ Voice: idle → recording → transcribing → review → sending → idle. Canc
 
 Chat: authenticate, select channel, subscribe to normalized messages, display them, send approved messages, handle reconnect and disconnect. One active channel. Provider-specific authentication and message formats stay inside adapters. Add capability abstractions only as needed.
 
-## Windows and overlays
+## Desktop windows and overlays
 
 The desktop foundation creates separate voice and chat windows in the primary display's work area. Each shares the main window's renderer bundle and selects its placeholder through an `overlay` query parameter. The windows are frameless, transparent, always on top, non-focusable and click-through.
 

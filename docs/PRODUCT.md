@@ -16,7 +16,7 @@ Interact with livestreams without interrupting gameplay, independently of stream
 - Provide an independent chat overlay with configurable visibility, position, opacity and font size.
 - Support click-through mode and visible recording and connection states.
 - Provide selectable local and cloud speech recognition; implement local first, then a cloud provider.
-- Target Windows and validate borderless/windowed gameplay early.
+- Target Arch Linux for the MVP and validate windowed or borderless gameplay early. Follow with Windows compatibility testing and optimization.
 
 ## Non-goals for MVP
 

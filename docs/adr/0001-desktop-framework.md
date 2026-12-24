@@ -1,6 +1,6 @@
 # ADR-0001: Use Electron
 
-Status: Accepted
+Status: Accepted for the framework. [ADR-0006](0006-arch-linux-first.md) supersedes the original platform priority.
 
 ## Context
 

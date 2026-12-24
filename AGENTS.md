@@ -28,8 +28,8 @@ If documentation conflicts with the codebase, report the discrepancy rather than
 
 - Desktop framework: Electron.
 - Frontend: React and TypeScript.
-- Initial operating system: Windows.
-- Future operating systems: Linux and macOS.
+- Primary development and MVP target: Arch Linux.
+- Later targets: Windows compatibility and optimization, then macOS.
 - Initial streaming provider: Twitch.
 - Future providers: YouTube Live, Kick and others.
 - Speech recognition: user-selectable local and cloud providers.

@@ -4,7 +4,7 @@ Read PRODUCT.md, ARCHITECTURE.md, ROADMAP.md and the ADRs before proposing chang
 
 ## Established decisions
 
-Parasoc is an open-source cross-platform streaming companion. Windows first, Linux/macOS later. Electron, React, TypeScript, npm workspaces, Git/GitHub. Twitch first, future YouTube Live and Kick. One active channel. Separate voice and chat windows. User-selectable local and cloud speech recognition; Python/faster-whisper locally.
+Parasoc is an open-source cross-platform streaming companion. [Arch Linux first](adr/0006-arch-linux-first.md), followed by Windows compatibility and optimization, then macOS. Electron, React, TypeScript, npm workspaces, Git/GitHub. Twitch first, future YouTube Live and Kick. One active channel. Separate voice and chat windows. User-selectable local and cloud speech recognition; Python/faster-whisper locally.
 
 Parasoc uses the [MIT License](../LICENSE).
 
@@ -18,7 +18,7 @@ For a delegated Codex increment, ask `parasoc-planner` for one roadmap change an
 
 Milestones 0 and 1 are complete. The desktop app provides passive voice and chat placeholder windows with click-through and a global `Ctrl+Shift+F9` visibility toggle. Type checking and the production build passed. Windows smoke checks for the overlay pilot passed in dev and built preview. Manual borderless-windowed game tests confirmed overlay visibility, mouse pass-through and keyboard focus during both visibility transitions. See the [README](../README.md#windows-development) for verification details.
 
-Milestone 2, the voice prototype, is next. Its deliverable covers audio capture, local faster-whisper transcription, preview, approval and cancellation before live chat integration.
+Milestone 1.5 is current. The [Rust and Tauri 2 migration](adr/0005-tauri-migration.md) is proposed. Establish an Electron baseline on Arch Linux for the [framework comparison](ROADMAP.md#milestone-15-tauri-feasibility). Milestone 2 covers audio capture, local faster-whisper transcription, preview, approval and cancellation after the framework decision.
 
 ## Open decisions
 
@@ -26,4 +26,4 @@ Cloud vendor, audio capture ownership, Python transport, persistence, OAuth deta
 
 ## Suggested first message in new chat
 
-We are starting Milestone 2, Voice Prototype. Use the project documentation and `apps/desktop` as context. Review the completed desktop foundation, then propose the first increment for microphone audio capture and recording lifecycle. Explain the trade-offs of the available approaches and guide me one step at a time.
+Start Milestone 1.5 with a Tauri 2 main window on Arch Linux that reuses the React and TypeScript frontend. Propose the smallest setup that preserves the working Electron build. Explain the Rust toolchain and how to verify startup and shutdown before adding overlays.

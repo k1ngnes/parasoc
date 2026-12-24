@@ -4,7 +4,11 @@ An open-source desktop streaming companion for interacting with livestreams with
 
 ## Status
 
-Milestones 0 (Repository) and 1 (Desktop foundation) are complete. The desktop app in `apps/desktop` provides separate transparent voice and chat placeholders alongside the main window. The placeholders are always on top and configured to pass mouse input through. Press `Ctrl+Shift+F9` to hide or restore both overlays while another application has focus. Milestone 2 (Voice prototype) is next.
+[Arch Linux is the primary development and MVP target](docs/adr/0006-arch-linux-first.md). Windows compatibility testing and optimization will follow. macOS support is planned for later.
+
+Milestones 0 (Repository) and 1 (Desktop foundation) are complete on Windows. The desktop app in `apps/desktop` provides separate transparent voice and chat placeholders alongside the main window. The placeholders are always on top and configured to pass mouse input through. Press `Ctrl+Shift+F9` to hide or restore both overlays while another application has focus.
+
+[Milestone 1.5](docs/ROADMAP.md#milestone-15-tauri-feasibility) will evaluate moving the desktop app from Electron to Rust and Tauri 2 while keeping React and TypeScript. The existing Electron build is verified on Windows. Arch Linux compatibility is still unverified. The voice prototype follows the framework decision.
 
 ## Windows development
 
@@ -41,8 +45,6 @@ After the global shortcut was implemented, the type check and production build p
 - [Roadmap](docs/ROADMAP.md)
 - [Decision records](docs/adr/)
 - [Development handoff](docs/PROJECT_CONTEXT.md)
-
-Windows is the first target. Linux and macOS support are planned.
 
 ## License
 
