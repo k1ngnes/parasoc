@@ -1,11 +1,13 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { useState } from 'react'
+import { LevelMeter, type Dbfs, type Levels } from './LevelMeter'
 import './microphone.css'
 
 type Phase = 'idle' | 'opening' | 'recording' | 'ending'
-type Result = [milliseconds: number, peak: number] | null
+type Result = [milliseconds: number, peak: Dbfs] | null
 
 export function MicrophoneCheck() {
+  const [levels, setLevels] = useState<Levels>()
   const [phase, setPhase] = useState<Phase>('idle')
   const [message, setMessage] = useState('Ready to check the default microphone.')
   const [error, setError] = useState('')
@@ -14,20 +16,30 @@ export function MicrophoneCheck() {
     setError('')
     setMessage('')
     setPhase('opening')
-    const ready = new Channel<void>()
-    ready.onmessage = () => setPhase(current => current === 'opening' ? 'recording' : current)
+    setLevels(undefined)
+    const channel = new Channel<Levels>()
+    let listening = true
+    channel.onmessage = update => {
+      if (!listening) return
+      setPhase(current => current === 'opening' ? 'recording' : current)
+      setLevels(update)
+    }
     try {
-      const result = await invoke<Result>('start_check', { ready })
+      const result = await invoke<Result>('start_check', { levels: channel })
       if (result === null) {
+        setLevels(undefined)
         setMessage('Check cancelled. Audio discarded.')
       } else {
         const [ms, peak] = result
-        const signal = peak === 0 ? 'No measurable signal. Check your input volume.' : 'Peak level ' + peak + '%'
-        setMessage((ms / 1000).toFixed(1) + ' s recorded · ' + signal)
+        setLevels([null, peak])
+        const signal = peak === null ? ' · No signal detected.' : ''
+        setMessage((ms / 1000).toFixed(1) + ' s recorded' + signal)
       }
     } catch (reason) {
+      setLevels(undefined)
       setError(String(reason))
     } finally {
+      listening = false
       setPhase('idle')
     }
   }
@@ -52,6 +64,7 @@ export function MicrophoneCheck() {
         <h1>Microphone check</h1>
         <p>Speak for up to 10 seconds. Switching windows cancels the check.</p>
         <div role="status" className={active ? 'active' : ''}>{status[phase]}</div>
+        <LevelMeter levels={levels} live={phase === 'recording'} />
         {error && <p role="alert">{error}</p>}
         {active ? <>
           <button disabled={phase !== 'recording'} onClick={() => end(false)}>Stop</button>

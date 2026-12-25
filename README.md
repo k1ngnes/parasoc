@@ -45,11 +45,13 @@ With the original X11 shortcut backend on Umbriel, the shortcut worked while Par
 
 ### Microphone check
 
-In the Tauri main window, choose **Start recording**, speak and select **Stop**. The check ends automatically after 10 seconds. Look for an elapsed time and a peak level above zero. **Cancel** discards the result. Switching windows, reloading or closing the main window cancels capture. Try starting again after cancellation.
+In the Tauri main window, choose **Start recording**, speak and select **Stop**. The check ends automatically after 10 seconds. Watch the live level while speaking. Stop preserves the elapsed time and the highest sample peak. **Cancel** discards the result. Switching windows, reloading or closing the main window cancels capture. Try starting again after cancellation.
+
+The bar spans −60 to 0 dBFS. Green indicates levels below −12 dBFS, yellow begins at −12 and red begins at −6. These are visual guides. A white marker holds the highest peak. Reaching full scale triggers a clipping risk warning until the next check or cancellation. Silence reads −∞. A sample at 25% of full amplitude reads about −12.0 dBFS.
 
 Only the default input is used. Samples are discarded immediately after measuring the peak. No audio files, network requests or transcripts are produced by this check. If opening the device fails, check the system default input and microphone access, then retry. The overlay shortcut controls visibility only.
 
-Release checks on Umbriel with XWayland and an isolated ALSA null input verified recording status, stop, cancellation, restart, the 10-second limit and cancellation on focus loss. An unavailable input produced a visible error with the option to retry. Physical microphone capture remains unverified.
+Release checks on Umbriel with XWayland and an isolated ALSA null input verified recording status, stop, cancellation, restart, the 10-second limit and cancellation on focus loss. An unavailable input produced a visible error with the option to retry. Manual testing with a physical microphone confirmed input on the earlier percentage meter. The dBFS meter still needs a physical input comparison.
 
 ### Tauri shortcut on Wayland
 

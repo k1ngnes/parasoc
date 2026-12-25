@@ -34,7 +34,7 @@ Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Ele
 
 ## Microphone check
 
-[ADR-0008](adr/0008-microphone-check.md) covers the first capture increment. Only the local main window has the `microphone-check` permission. Rust validates the caller, requires a visible and focused window to start, and runs a single CPAL stream on a blocking worker. A Tauri channel reports startup. The start command resolves when capture finishes, returning elapsed milliseconds and peak percentage or a cancelled result. The end command accepts a boolean cancellation flag. The overlays have no microphone permissions.
+[ADR-0008](adr/0008-microphone-check.md) covers the first capture increment. Only the local main window has the `microphone-check` permission. Rust validates the caller, requires a visible and focused window to start, and runs a single CPAL stream on a blocking worker. A Tauri channel reports startup and sends the latest interval peak and session peak about every 50 ms. The callback tracks absolute sample maxima across channels. The worker converts amplitude to dBFS with `20 × log10(amplitude)`, using `null` for silence. Only numeric readings cross IPC. The start command resolves when capture finishes, returning elapsed milliseconds and peak dBFS or a cancelled result. The end command accepts a boolean cancellation flag. The overlays have no microphone permissions.
 
 ## Workflows
 

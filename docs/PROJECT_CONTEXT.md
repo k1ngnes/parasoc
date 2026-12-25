@@ -26,4 +26,4 @@ Cloud vendor, audio format, Python transport, persistence, OAuth details, hotkey
 
 ## Suggested first message in new chat
 
-Continue Milestone 2 by verifying the default microphone check on Arch Linux. Plan the local faster-whisper transport and review ADR-0003 before implementing transcription. Keep resource and shortcut comparisons on the follow-up list.
+Continue Milestone 2 by comparing the live dBFS meter with the same physical input on Arch Linux. The previous percentage meter detected speech. Plan the local faster-whisper transport and review ADR-0003 before implementing transcription. Keep resource and shortcut comparisons on the follow-up list.

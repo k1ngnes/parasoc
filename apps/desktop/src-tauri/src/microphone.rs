@@ -1,5 +1,5 @@
 use cpal::{
-    Sample, SampleFormat,
+    SampleFormat,
     traits::{DeviceTrait, HostTrait, StreamTrait},
 };
 use std::{
@@ -11,6 +11,16 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{Manager, WebviewWindow, ipc::Channel};
+
+const UPDATE: Duration = Duration::from_millis(50);
+// Silence is null across IPC. JSON cannot represent negative infinity.
+type Dbfs = Option<f32>;
+type CheckResult = Result<Option<(u64, Dbfs)>, String>;
+
+fn dbfs(bits: u32) -> Dbfs {
+    let amplitude = f32::from_bits(bits);
+    (amplitude > 0.0).then(|| 20.0 * amplitude.log10())
+}
 
 const LIMIT: Duration = Duration::from_secs(10);
 
@@ -49,26 +59,44 @@ impl Check {
 #[derive(Default)]
 struct Meter {
     received: AtomicBool,
+    interval: AtomicU32,
     peak: AtomicU32,
 }
 
 impl Meter {
-    fn observe<T: Sample>(&self, data: &[T])
+    fn observe<T: cpal::SizedSample>(&self, data: &[T])
     where
         f32: cpal::FromSample<T>,
     {
         let peak = data
             .iter()
-            .map(|s| s.to_sample::<f32>().abs())
+            .map(|sample| {
+                let value = sample.to_sample::<f32>();
+                // The positive endpoint of 16-bit PCM converts just below +1.
+                if T::FORMAT != SampleFormat::F32 && value == 32767.0 / 32768.0 {
+                    1.0
+                } else {
+                    value.abs()
+                }
+            })
             .fold(0.0, f32::max);
-        self.peak
-            .fetch_max((peak.min(1.0) * 100.0).round() as u32, Relaxed);
+        // Nonnegative float bits sort in amplitude order.
+        let bits = peak.min(1.0).to_bits();
+        self.peak.fetch_max(bits, Relaxed);
+        self.interval.fetch_max(bits, Relaxed);
         if !data.is_empty() {
             self.received.store(true, Relaxed);
         }
     }
 
-    fn result(&self, end: End, elapsed: Duration) -> Result<Option<(u64, u32)>, String> {
+    fn levels(&self) -> (Dbfs, Dbfs) {
+        (
+            dbfs(self.interval.swap(0, Relaxed)),
+            dbfs(self.peak.load(Relaxed)),
+        )
+    }
+
+    fn result(&self, end: End, elapsed: Duration) -> CheckResult {
         match end {
             End::Cancel => Ok(None),
             End::DeviceError => Err("Microphone disconnected or input stream failed.".into()),
@@ -76,7 +104,10 @@ impl Meter {
                 if !self.received.load(Relaxed) {
                     return Err("No audio received. Check the input device and try again.".into());
                 }
-                Ok(Some((elapsed.as_millis() as u64, self.peak.load(Relaxed))))
+                Ok(Some((
+                    elapsed.as_millis() as u64,
+                    dbfs(self.peak.load(Relaxed)),
+                )))
             }
         }
     }
@@ -85,8 +116,8 @@ impl Meter {
 fn capture(
     end: mpsc::Receiver<End>,
     errors: mpsc::SyncSender<End>,
-    ready: Channel<()>,
-) -> Result<Option<(u64, u32)>, String> {
+    levels: Channel<(Dbfs, Dbfs)>,
+) -> CheckResult {
     let device = cpal::default_host()
         .default_input_device()
         .ok_or("No default microphone found.")?;
@@ -129,29 +160,34 @@ fn capture(
     }
     stream.play().map_err(|_| "Cannot start the microphone.")?;
     let started = Instant::now();
-    ready
-        .send(())
-        .map_err(|_| "The microphone check window closed.")?;
-    let reason = end
-        .recv_timeout(LIMIT.saturating_sub(started.elapsed()))
-        .unwrap_or(End::Stop);
+    let reason = loop {
+        levels
+            .send(meter.levels())
+            .map_err(|_| "The microphone check window closed.")?;
+        let remaining = LIMIT.saturating_sub(started.elapsed());
+        if remaining.is_zero() {
+            break End::Stop;
+        }
+        match end.recv_timeout(remaining.min(UPDATE)) {
+            Ok(reason) => break reason,
+            Err(mpsc::RecvTimeoutError::Disconnected) => break End::Cancel,
+            Err(mpsc::RecvTimeoutError::Timeout) => continue,
+        }
+    };
     let elapsed = started.elapsed();
     drop(stream);
     meter.result(reason, elapsed)
 }
 
 #[tauri::command]
-pub async fn start_check(
-    window: WebviewWindow,
-    ready: Channel<()>,
-) -> Result<Option<(u64, u32)>, String> {
+pub async fn start_check(window: WebviewWindow, levels: Channel<(Dbfs, Dbfs)>) -> CheckResult {
     if window.label() != "main" {
         return Err("Unauthorized window.".into());
     }
     let check = window.state::<Check>();
     let (errors, end) = check.begin()?;
     let result = if window.is_focused().unwrap_or(false) && window.is_visible().unwrap_or(false) {
-        tauri::async_runtime::spawn_blocking(move || capture(end, errors, ready))
+        tauri::async_runtime::spawn_blocking(move || capture(end, errors, levels))
             .await
             .map_err(|_| "Microphone worker failed.".to_string())
             .and_then(|r| r)
@@ -182,10 +218,12 @@ mod tests {
         let meter = Meter::default();
         meter.observe(&[-16384i16, 0, 0, 0]);
         meter.observe(&[8192i16; 4]);
-        assert_eq!(
-            meter.result(End::Stop, Duration::from_millis(750)),
-            Ok(Some((750, 50)))
-        );
+        let (ms, peak) = meter
+            .result(End::Stop, Duration::from_millis(750))
+            .unwrap()
+            .unwrap();
+        assert_eq!(ms, 750);
+        assert!((peak.unwrap() + 6.0206).abs() < 0.001);
     }
 
     #[test]
@@ -195,8 +233,43 @@ mod tests {
         meter.observe(&[32768u16; 160]);
         assert_eq!(
             meter.result(End::Stop, Duration::from_millis(10)),
-            Ok(Some((10, 0)))
+            Ok(Some((10, None)))
         );
+    }
+
+    #[test]
+    fn live_peak_resets_but_session_peak_survives_quiet_input() {
+        let meter = Meter::default();
+        meter.observe(&[0.15f32, -0.25]);
+        let (live, peak) = meter.levels();
+        assert!((live.unwrap() + 12.0412).abs() < 0.001);
+        assert_eq!(live, peak);
+        meter.observe(&[0.001f32]);
+        let (quiet, held) = meter.levels();
+        assert!((quiet.unwrap() + 60.0).abs() < 0.001);
+        assert_eq!(held, peak);
+        assert_eq!(meter.levels(), (None, peak));
+    }
+
+    #[test]
+    fn clipping_is_held_even_if_the_final_interval_is_silent() {
+        let meter = Meter::default();
+        meter.observe(&[0.999f32]);
+        assert!(meter.levels().0.unwrap() < 0.0);
+        meter.observe(&[1.2f32]);
+        assert_eq!(meter.levels(), (Some(0.0), Some(0.0)));
+        assert_eq!(
+            meter.result(End::Stop, Duration::ZERO),
+            Ok(Some((0, Some(0.0))))
+        );
+        let near_limit = Meter::default();
+        near_limit.observe(&[i16::MIN + 1, i16::MAX - 1]);
+        assert!(near_limit.levels().0.unwrap() < 0.0);
+        for sample in [i16::MIN, i16::MAX] {
+            let input = Meter::default();
+            input.observe(&[sample]);
+            assert_eq!(input.levels().0, Some(0.0));
+        }
     }
 
     #[test]

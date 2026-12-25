@@ -39,3 +39,19 @@ body:has(.mic) { margin: 0; background: #101623; }
 .mic button + button { margin-left: .65rem; background: #d7e1ef; }
 .mic button:disabled { opacity: .55; cursor: default; }
 .mic small { display: block; margin-top: 1.25rem; }
+
+.mic .levels { font-variant-numeric: tabular-nums; }
+.mic .readings { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; color: #bdc9dc; font-size: .9rem; }
+.mic .readings b { color: #eef4fc; font-size: 1.1rem; }
+.mic .scale { position: relative; margin: .75rem 0 .25rem; height: 1.2rem; color: #bdc9dc; font-size: .75rem; }
+.mic .scale span { position: absolute; transform: translateX(-50%); }
+.mic .scale span:first-child { transform: none; }
+.mic .scale span:last-child { transform: translateX(-100%); }
+.mic .track { position: relative; height: 1rem; background: #2a374f; border-radius: .25rem; overflow: hidden; }
+.mic .fill {
+  height: 100%;
+  /* On the −60 to 0 dBFS scale, −12 and −6 fall at 80% and 90%. */
+  background: linear-gradient(to right, #55d9a5 80%, #ffcf52 80% 90%, #ff657d 90%);
+}
+.mic .track i { position: absolute; inset-block: 0; width: 3px; background: white; transform: translateX(-50%); }
+.mic .clip-warning { font-size: .875rem; min-height: 1.5rem; margin: .4rem 0 .5rem; }

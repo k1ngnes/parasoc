@@ -32,6 +32,7 @@ Test incrementally; introduce interfaces when they serve a real boundary. Keep d
 ## Milestone 2: Voice prototype
 
 1. **Microphone check.** Start explicitly from the main window. Show recording activity, stop or cancel, and release the device on error or exit. Verify an unavailable microphone and a second recording after cancellation. Measure the signal in memory and discard samples immediately.
+   - **2.1.1 Live metering.** Show interval and session peaks in dBFS, flag full scale and clear the meter on cancellation.
 2. **Local transcription.** Choose the Python transport and audio format. Pass a completed clip to faster-whisper locally. Handle startup failures and ignore late results after cancellation.
 3. **Review and approval.** Show the transcript for review. Approval completes the local prototype without sending a message. Cancellation clears the draft. Test both actions and prevent duplicate approval.
 4. **Gameplay check.** Validate the recording indicator, activation, cancellation and review while another application has focus. Confirm that overlay visibility controls cannot conceal active recording without another visible indication.
