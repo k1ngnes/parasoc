@@ -14,7 +14,7 @@ An open-source desktop streaming companion for interacting with livestreams with
 
 Milestones 0 (Repository) and 1 (Desktop foundation) are complete on Windows. The desktop app in `apps/desktop` provides separate transparent voice and chat placeholders alongside the main window. The placeholders are always on top and configured to pass mouse input through. Press `Ctrl+Shift+F9` to hide or restore both overlays while another application has focus.
 
-[Rust and Tauri 2](docs/adr/0005-tauri-migration.md) are the primary desktop host. Electron remains a runnable reference. [Milestone 2](docs/ROADMAP.md#milestone-2-voice-prototype) starts with a local microphone check. Transcription, review and sending are still planned.
+[Rust and Tauri 2](docs/adr/0005-tauri-migration.md) are the primary desktop host. Electron remains a runnable reference. [Milestone 2](docs/ROADMAP.md#milestone-2-voice-prototype) starts with a local microphone check. A standalone Python recognizer is available for offline tests. Desktop transcription, review and sending are still planned.
 
 ## Arch Linux development
 
@@ -51,7 +51,20 @@ The bar spans −60 to 0 dBFS. Green indicates levels below −12 dBFS, yellow b
 
 Only the default input is used. Samples are discarded immediately after measuring the peak. No audio files, network requests or transcripts are produced by this check. If opening the device fails, check the system default input and microphone access, then retry. The overlay shortcut controls visibility only.
 
-Release checks on Umbriel with XWayland and an isolated ALSA null input verified recording status, stop, cancellation, restart, the 10-second limit and cancellation on focus loss. An unavailable input produced a visible error with the option to retry. Manual testing with a physical microphone confirmed input on the earlier percentage meter. The dBFS meter still needs a physical input comparison.
+Release checks on Umbriel with XWayland and an isolated ALSA null input verified recording status, stop, cancellation, restart, the 10-second limit and cancellation on focus loss. An unavailable input produced a visible error with the option to retry. Manual testing with a physical microphone confirmed input on the earlier percentage meter. Manual testing also confirmed the live dBFS meter.
+
+### Local recognition check
+
+Milestone 2.2 starts with an isolated Python recognizer in `services/speech`. With `uv` installed, run the following from the repository root. Setup downloads the Python 3.12 environment, locked dependencies and a pinned revision of Systran’s multilingual faster-whisper tiny model (about 75 MiB). The environment and weights stay outside Git.
+
+```bash
+cd services/speech
+uv sync --locked
+.venv/bin/python prepare_model.py
+HF_HUB_OFFLINE=1 .venv/bin/python -m unittest -v
+```
+
+The check uses CPU int8 inference and voice activity detection. It tests silence, missing model files and the spoken ALSA fixture at `/usr/share/sounds/alsa/Front_Center.wav` when available. It never opens the microphone. Keep PyAV 16.1.0 pinned with faster-whisper 1.2.1 because PyAV 19.1.0 rejected its `metadata_errors` argument. The Tauri microphone check still discards samples immediately.
 
 ### Tauri shortcut on Wayland
 
