@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/branding/logo.png"
+  <img src="./assets/branding/icon.svg"
        alt="Parasoc Logo"
        width="400" />
 </p>
