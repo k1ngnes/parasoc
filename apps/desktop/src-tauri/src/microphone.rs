@@ -1,3 +1,4 @@
+use crate::speech::{self, Clip};
 use cpal::{
     SampleFormat,
     traits::{DeviceTrait, HostTrait, StreamTrait},
@@ -11,6 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{Manager, WebviewWindow, ipc::Channel};
+use tokio::sync::watch;
 
 const UPDATE: Duration = Duration::from_millis(50);
 // Silence is null across IPC. JSON cannot represent negative infinity.
@@ -31,23 +33,37 @@ enum End {
     DeviceError,
 }
 
+struct Active {
+    end: mpsc::SyncSender<End>,
+    cancel: watch::Sender<bool>,
+}
+
 #[derive(Default)]
-pub struct Check(Mutex<Option<mpsc::SyncSender<End>>>);
+pub struct Check(Mutex<Option<Active>>);
 
 impl Check {
-    fn begin(&self) -> Result<(mpsc::SyncSender<End>, mpsc::Receiver<End>), String> {
+    fn begin(
+        &self,
+        cancel: watch::Sender<bool>,
+    ) -> Result<(mpsc::SyncSender<End>, mpsc::Receiver<End>), String> {
         let mut active = self.0.lock().unwrap();
         if active.is_some() {
             return Err("A microphone check is already running.".into());
         }
         let (send, receive) = mpsc::sync_channel(1);
-        *active = Some(send.clone());
+        *active = Some(Active {
+            end: send.clone(),
+            cancel,
+        });
         Ok((send, receive))
     }
 
     fn finish(&self, end: End) {
-        if let Some(send) = self.0.lock().unwrap().as_ref() {
-            let _ = send.try_send(end);
+        if let Some(active) = self.0.lock().unwrap().as_ref() {
+            if matches!(end, End::Cancel) {
+                let _ = active.cancel.send(true);
+            }
+            let _ = active.end.try_send(end);
         }
     }
 
@@ -113,11 +129,26 @@ impl Meter {
     }
 }
 
+type Levels = Channel<Option<(Dbfs, Dbfs)>>;
+type Capture = Result<Option<(u64, Dbfs, Option<Clip>)>, String>;
+type Response = Result<Option<(u64, Dbfs, Option<String>)>, String>;
+
+fn append_mono<T: cpal::Sample>(samples: &mut Vec<i16>, data: &[T], channels: usize, limit: usize)
+where
+    f32: cpal::FromSample<T>,
+{
+    for frame in data.chunks_exact(channels).take(limit - samples.len()) {
+        let mono = frame.iter().map(|s| s.to_sample::<f32>()).sum::<f32>() / channels as f32;
+        samples.push((mono * 32768.0).round() as i16);
+    }
+}
+
 fn capture(
     end: mpsc::Receiver<End>,
     errors: mpsc::SyncSender<End>,
-    levels: Channel<(Dbfs, Dbfs)>,
-) -> CheckResult {
+    levels: Levels,
+    transcribe: bool,
+) -> Capture {
     let device = cpal::default_host()
         .default_input_device()
         .ok_or("No default microphone found.")?;
@@ -131,6 +162,14 @@ fn capture(
     ) {
         return Err(format!("Unsupported microphone format: {format}."));
     }
+    let rate = config.sample_rate().0;
+    let channels = usize::from(config.channels());
+    if transcribe && (!(8000..=192000).contains(&rate) || channels == 0) {
+        return Err("Unsupported speech input configuration.".into());
+    }
+    let limit = rate as usize * LIMIT.as_secs() as usize;
+    let samples = transcribe.then(|| Arc::new(Mutex::new(Vec::with_capacity(limit))));
+    let buffer = samples.clone();
     let meter = Arc::new(Meter::default());
     let input = meter.clone();
     if end.try_recv().is_ok() {
@@ -141,11 +180,20 @@ fn capture(
             &config.config(),
             format,
             move |data, _| {
-                // Only aggregate signal statistics leave the audio callback.
+                macro_rules! read {
+                    ($ty:ty) => {{
+                        let data = data.as_slice::<$ty>().unwrap();
+                        input.observe(data);
+                        // Only the callback accesses this preallocated buffer until stream drop.
+                        if let Some(buffer) = &buffer {
+                            append_mono(&mut buffer.lock().unwrap(), data, channels, limit);
+                        }
+                    }};
+                }
                 match format {
-                    SampleFormat::F32 => input.observe(data.as_slice::<f32>().unwrap()),
-                    SampleFormat::I16 => input.observe(data.as_slice::<i16>().unwrap()),
-                    SampleFormat::U16 => input.observe(data.as_slice::<u16>().unwrap()),
+                    SampleFormat::F32 => read!(f32),
+                    SampleFormat::I16 => read!(i16),
+                    SampleFormat::U16 => read!(u16),
                     _ => unreachable!(),
                 }
             },
@@ -156,13 +204,14 @@ fn capture(
         )
         .map_err(|_| "Cannot open the microphone. Check access and the default input.")?;
     if let Ok(reason) = end.try_recv() {
-        return meter.result(reason, Duration::ZERO);
+        meter.result(reason, Duration::ZERO)?;
+        return Ok(None);
     }
     stream.play().map_err(|_| "Cannot start the microphone.")?;
     let started = Instant::now();
     let reason = loop {
         levels
-            .send(meter.levels())
+            .send(Some(meter.levels()))
             .map_err(|_| "The microphone check window closed.")?;
         let remaining = LIMIT.saturating_sub(started.elapsed());
         if remaining.is_zero() {
@@ -176,26 +225,58 @@ fn capture(
     };
     let elapsed = started.elapsed();
     drop(stream);
-    meter.result(reason, elapsed)
+    let Some((ms, peak)) = meter.result(reason, elapsed)? else {
+        return Ok(None);
+    };
+    let clip = samples.map(|buffer| Clip {
+        rate,
+        samples: std::mem::take(&mut *buffer.lock().unwrap()),
+    });
+    Ok(Some((ms, peak, clip)))
 }
 
 #[tauri::command]
-pub async fn start_check(window: WebviewWindow, levels: Channel<(Dbfs, Dbfs)>) -> CheckResult {
+pub async fn start_check(
+    window: WebviewWindow,
+    levels: Levels,
+    language: Option<String>,
+) -> Response {
     if window.label() != "main" {
         return Err("Unauthorized window.".into());
     }
+    // No language means a level check only. Validate before opening the device.
+    let provider = language.as_deref().map(speech::Local::new).transpose()?;
+    let transcribe = provider.is_some();
     let check = window.state::<Check>();
-    let (errors, end) = check.begin()?;
-    let result = if window.is_focused().unwrap_or(false) && window.is_visible().unwrap_or(false) {
-        tauri::async_runtime::spawn_blocking(move || capture(end, errors, levels))
-            .await
-            .map_err(|_| "Microphone worker failed.".to_string())
-            .and_then(|r| r)
-    } else {
-        Err("Focus the Parasoc window to check the microphone.".into())
-    };
+    let (cancel, cancelled) = watch::channel(false);
+    let (errors, end) = check.begin(cancel)?;
+    let result = async {
+        if !window.is_focused().unwrap_or(false) || !window.is_visible().unwrap_or(false) {
+            return Err("Focus the Parasoc window to record.".into());
+        }
+        let updates = levels.clone();
+        let recording =
+            tauri::async_runtime::spawn_blocking(move || capture(end, errors, updates, transcribe))
+                .await
+                .map_err(|_| "Microphone worker failed.")??;
+        let Some((ms, peak, clip)) = recording else {
+            return Ok(None);
+        };
+        let text = if let (Some(clip), Some(provider)) = (clip, provider) {
+            levels.send(None).map_err(|_| "Recording window closed.")?;
+            speech::recognize(&provider, clip, cancelled.clone()).await?
+        } else {
+            None
+        };
+        Ok(Some((ms, peak, text)))
+    }
+    .await;
     check.0.lock().unwrap().take();
-    result
+    if *cancelled.borrow() {
+        Ok(None)
+    } else {
+        result
+    }
 }
 
 #[tauri::command]
@@ -288,10 +369,18 @@ mod tests {
     }
 
     #[test]
+    fn mono_mix_is_bounded_and_saturates() {
+        let mut samples = Vec::new();
+        append_mono(&mut samples, &[1.0f32, 1.0, -0.5, 0.5], 2, 3);
+        append_mono(&mut samples, &[0u16, 0, 100, 100], 2, 3);
+        assert_eq!(samples, [i16::MAX, 0, i16::MIN]);
+    }
+
+    #[test]
     fn duplicate_start_is_rejected_and_first_end_wins() {
         let check = Check::default();
-        let (_, end) = check.begin().unwrap();
-        assert!(check.begin().is_err());
+        let (_, end) = check.begin(watch::channel(false).0).unwrap();
+        assert!(check.begin(watch::channel(false).0).is_err());
         check.cancel();
         check.finish(End::Stop);
         assert!(matches!(end.try_recv(), Ok(End::Cancel)));

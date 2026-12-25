@@ -3,6 +3,7 @@ use tauri::{Manager, WebviewWindow};
 mod microphone;
 mod overlays;
 mod shortcuts;
+mod speech;
 
 fn start(main: &WebviewWindow) -> tauri::Result<()> {
     overlays::create(main)?;

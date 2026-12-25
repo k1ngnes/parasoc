@@ -23,8 +23,9 @@ def load_model() -> WhisperModel:
     )
 
 
-def transcribe(model: WhisperModel, audio: BinaryIO) -> str:
+def transcribe(model: WhisperModel, audio: BinaryIO, language: str) -> str:
     segments, _ = model.transcribe(
-        audio, beam_size=1, condition_on_previous_text=False, vad_filter=True,
+        audio, language=language, task="transcribe",
+        beam_size=1, condition_on_previous_text=False, vad_filter=True,
     )
     return " ".join(segment.text.strip() for segment in segments).strip()

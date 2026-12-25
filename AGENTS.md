@@ -33,7 +33,7 @@ If documentation conflicts with the codebase, report the discrepancy rather than
 - Initial streaming provider: Twitch.
 - Future providers: YouTube Live, Kick and others.
 - Speech recognition: user-selectable local and cloud providers.
-- Local speech recognition: Python and faster-whisper.
+- Local speech recognition: Rust provider contract, Python and faster-whisper over private stdin/stdout pipes. Send in-memory mono PCM16 WAV and return JSON.
 - Streaming connections: one active channel at a time.
 - Overlay architecture: separate voice and chat windows.
 - Repository structure: monorepo using npm workspaces.
@@ -109,8 +109,7 @@ Do not silently expand the scope of a task or introduce unrelated refactoring.
 The following decisions require further evaluation:
 
 - Cloud speech recognition provider.
-- Python–Rust communication protocol.
-- Transcription audio format and device selection.
+- Audio input device selection.
 - Settings persistence mechanism.
 - Hotkey activation behavior.
 - Testing framework.

@@ -34,7 +34,11 @@ Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Ele
 
 ## Microphone check
 
-[ADR-0008](adr/0008-microphone-check.md) covers the first capture increment. Only the local main window has the `microphone-check` permission. Rust validates the caller, requires a visible and focused window to start, and runs a single CPAL stream on a blocking worker. A Tauri channel reports startup and sends the latest interval peak and session peak about every 50 ms. The callback tracks absolute sample maxima across channels. The worker converts amplitude to dBFS with `20 × log10(amplitude)`, using `null` for silence. Only numeric readings cross IPC. The start command resolves when capture finishes, returning elapsed milliseconds and peak dBFS or a cancelled result. The end command accepts a boolean cancellation flag. The overlays have no microphone permissions.
+[ADR-0008](adr/0008-microphone-check.md) covers the first capture increment. Only the local main window has the `microphone-check` permission. Rust validates the caller, requires a visible and focused window to start, and runs a single CPAL stream on a blocking worker. A Tauri channel reports startup and sends the latest interval peak and session peak about every 50 ms. The callback tracks absolute sample maxima across channels. The worker converts amplitude to dBFS with `20 × log10(amplitude)`, using `null` for silence. The start command takes a language code (`en` or `ru`, with `null` for a level check) and returns elapsed milliseconds, peak dBFS and optional text, or a cancelled result. A null channel update marks the transition to transcription. The end command accepts a boolean cancellation flag. The overlays have no microphone permissions.
+
+## Local transcription
+
+[ADR-0009](adr/0009-local-transcription.md) places the speech provider contract in Rust. Only transcription mode allocates a bounded sample buffer. After releasing CPAL, Rust encodes mono PCM16 WAV at the device rate and pipes it to the checkout’s Python worker. Rust validates the requested language before capture and passes it as a fixed worker argument. The worker checks the language and clip, loads local model files and calls faster-whisper with the selected language and the transcribe task. It returns JSON. React receives text and status without raw audio. No chat delivery is implemented.
 
 ## Workflows
 
@@ -69,4 +73,4 @@ Create packages only when needed. npm workspaces manage JavaScript packages, not
 
 ## Proposed, not accepted implementation details
 
-Twitch EventSub WebSockets for receiving and Send Chat Message API for sending (verify current documentation and auth constraints); JSON settings or SQLite depending on requirements; Python child process with stdio or authenticated local transport. Cloud vendor, credential library, audio format, hotkey semantics, test framework and packaging remain open.
+Twitch EventSub WebSockets for receiving and Send Chat Message API for sending (verify current documentation and auth constraints); JSON settings or SQLite depending on requirements. Cloud vendor, credential library, hotkey semantics, test framework and packaging remain open.

@@ -36,7 +36,7 @@ body:has(.mic) { margin: 0; background: #101623; }
   font-weight: 650;
   cursor: pointer;
 }
-.mic button + button { margin-left: .65rem; background: #d7e1ef; }
+.mic button + button { background: #d7e1ef; }
 .mic button:disabled { opacity: .55; cursor: default; }
 .mic small { display: block; margin-top: 1.25rem; }
 
@@ -55,3 +55,23 @@ body:has(.mic) { margin: 0; background: #101623; }
 }
 .mic .track i { position: absolute; inset-block: 0; width: 3px; background: white; transform: translateX(-50%); }
 .mic .clip-warning { font-size: .875rem; min-height: 1.5rem; margin: .4rem 0 .5rem; }
+.mic .controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+.mic .transcript { overflow-wrap: anywhere; }
+.mic .transcript p { margin: .4rem 0 1.25rem; color: #eef4fc; }
+
+.mic .language { display: flex; gap: .35rem; margin: 0; border: 0; padding: 0; }
+.mic .language legend { padding: 0 0 .45rem; color: #bdc9dc; font-size: .9rem; }
+.mic .language label { flex: 1; position: relative; }
+.mic .language input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.mic .language span {
+  display: block;
+  padding: .5rem;
+  text-align: center;
+  background: #202b40;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+}
+.mic .language input:checked + span { background: #193438; color: #82e2d2; border-color: currentColor; font-weight: 650; }
+.mic .language input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+.mic .language input:disabled { cursor: default; }
+.mic .language input:disabled:not(:checked) + span { opacity: .6; }

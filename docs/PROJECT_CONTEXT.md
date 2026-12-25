@@ -18,12 +18,12 @@ For a delegated Codex increment, ask `parasoc-planner` for one roadmap change an
 
 Milestones 0 and 1 are complete. The desktop app provides passive voice and chat placeholder windows with click-through and a global `Ctrl+Shift+F9` visibility toggle. Type checking and the production build passed. Windows smoke checks for the overlay pilot passed in dev and built preview. Manual borderless-windowed game tests confirmed overlay visibility, mouse pass-through and keyboard focus during both visibility transitions. See the [README](../README.md#windows-development) for verification details.
 
-Milestone 2 is current. [Rust and Tauri 2](adr/0005-tauri-migration.md) are primary. Electron remains a reference. The Tauri main window and both passive overlays passed development and release smoke checks on XWayland with a [WebKit workaround](../README.md#arch-linux-development). Electron overlay visibility remains unresolved on Umbriel. The main window provides a [microphone check](adr/0008-microphone-check.md). Manual microphone and dBFS checks passed. The [standalone recognizer](../README.md#local-recognition-check) passed offline tests on Arch Linux. Desktop transcription and review remain planned.
+Milestone 2 is current. [Rust and Tauri 2](adr/0005-tauri-migration.md) are primary. Electron remains a reference. The Tauri main window and both passive overlays passed development and release smoke checks on XWayland with a [WebKit workaround](../README.md#arch-linux-development). Electron overlay visibility remains unresolved on Umbriel. The main window provides a [microphone check](adr/0008-microphone-check.md). Manual microphone and dBFS checks passed. The [standalone recognizer](../README.md#local-recognition-check) passed offline tests on Arch Linux. Desktop transcription now uses a [Rust provider and Python worker](adr/0009-local-transcription.md). Review and approval remain planned.
 
 ## Open decisions
 
-Cloud vendor, audio format, Python transport, persistence, OAuth details, hotkey toggle vs hold, packaging and testing tools. SQLite and WebSocket transport were suggestions, not binding decisions. Electron globalShortcut does not provide key-release callbacks.
+Cloud vendor, persistence, OAuth details, hotkey toggle vs hold, packaging and testing tools. SQLite and WebSocket transport were suggestions, not binding decisions. Electron globalShortcut does not provide key-release callbacks.
 
 ## Suggested first message in new chat
 
-Continue Milestone 2.2 by deciding the Rust–Python transport, audio format and speech contract ownership under ADR-0003. Keep the existing microphone check independent of transcription.
+Compare English and Russian microphone transcripts using the explicit language selector after automatic detection failed on short clips, then continue Milestone 2.3 with explicit review, approval and cancellation without chat delivery. Keep the existing microphone check independent of transcription.

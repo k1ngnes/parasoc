@@ -1,4 +1,4 @@
 [[permission]]
 identifier = "microphone-check"
-description = "Run a bounded microphone check and stop or discard its result."
+description = "Allow the main window to check levels or transcribe a bounded recording locally."
 commands.allow = ["start_check", "end_check"]

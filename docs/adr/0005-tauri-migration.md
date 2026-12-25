@@ -18,4 +18,4 @@ Electron has verified gameplay behavior on Windows and a shared TypeScript stack
 
 The Tauri host demonstrated visible, click-through overlays in gameplay on Arch Linux, portal shortcut registration and startup placement on both monitors. Electron overlay visibility on Umbriel remains unresolved. Keep Electron runnable as a reference. The decision prioritizes the working Arch path. Comparative resource usage and extended gameplay shortcut reliability remain open [follow-up checks](../ROADMAP.md#milestone-15-tauri-feasibility).
 
-[ADR-0003](0003-speech-recognition-architecture.md) still specifies a TypeScript speech contract. Revisit that decision explicitly before moving speech orchestration into Rust.
+[ADR-0003](0003-speech-recognition-architecture.md) was updated by [ADR-0009](0009-local-transcription.md) to move speech orchestration into Rust.

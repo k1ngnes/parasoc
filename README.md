@@ -14,7 +14,7 @@ An open-source desktop streaming companion for interacting with livestreams with
 
 Milestones 0 (Repository) and 1 (Desktop foundation) are complete on Windows. The desktop app in `apps/desktop` provides separate transparent voice and chat placeholders alongside the main window. The placeholders are always on top and configured to pass mouse input through. Press `Ctrl+Shift+F9` to hide or restore both overlays while another application has focus.
 
-[Rust and Tauri 2](docs/adr/0005-tauri-migration.md) are the primary desktop host. Electron remains a runnable reference. [Milestone 2](docs/ROADMAP.md#milestone-2-voice-prototype) starts with a local microphone check. A standalone Python recognizer is available for offline tests. Desktop transcription, review and sending are still planned.
+[Rust and Tauri 2](docs/adr/0005-tauri-migration.md) are the primary desktop host. Electron remains a runnable reference. [Milestone 2](docs/ROADMAP.md#milestone-2-voice-prototype) starts with a local microphone check. Tauri can transcribe a short recording locally. Approval and chat delivery remain planned.
 
 ## Arch Linux development
 
@@ -45,7 +45,7 @@ With the original X11 shortcut backend on Umbriel, the shortcut worked while Par
 
 ### Microphone check
 
-In the Tauri main window, choose **Start recording**, speak and select **Stop**. The check ends automatically after 10 seconds. Watch the live level while speaking. Stop preserves the elapsed time and the highest sample peak. **Cancel** discards the result. Switching windows, reloading or closing the main window cancels capture. Try starting again after cancellation.
+In the Tauri main window, choose **Microphone check**, speak and select **Stop**. The check ends automatically after 10 seconds. Watch the live level while speaking. Stop preserves the elapsed time and the highest sample peak. **Cancel** discards the result. Switching windows, reloading or closing the main window cancels capture. Try starting again after cancellation.
 
 The bar spans −60 to 0 dBFS. Green indicates levels below −12 dBFS, yellow begins at −12 and red begins at −6. These are visual guides. A white marker holds the highest peak. Reaching full scale triggers a clipping risk warning until the next check or cancellation. Silence reads −∞. A sample at 25% of full amplitude reads about −12.0 dBFS.
 
@@ -65,6 +65,20 @@ HF_HUB_OFFLINE=1 .venv/bin/python -m unittest -v
 ```
 
 The check uses CPU int8 inference and voice activity detection. It tests silence, missing model files and the spoken ALSA fixture at `/usr/share/sounds/alsa/Front_Center.wav` when available. It never opens the microphone. Keep PyAV 16.1.0 pinned with faster-whisper 1.2.1 because PyAV 19.1.0 rejected its `metadata_errors` argument. The Tauri microphone check still discards samples immediately.
+
+### Desktop transcription
+
+After setup, launch Tauri from the repository root using the Arch Linux command above. Select **English** or **Русский** under **Spoken language**. Choose **Record and transcribe**, speak, then select **Stop and transcribe** or wait ten seconds. Stay in the window during recognition. **Cancel** or switching windows discards the pending result. **Clear text** removes the displayed transcript. Nothing is sent to chat.
+
+English is selected on launch. Your choice stays selected for the session and is locked while a request is active. Each recording uses one explicit language with automatic language detection and translation disabled. This avoids wrong language guesses on short clips. The Tiny model can still misrecognize words.
+
+The local worker starts once per clip. This development setup requires the checkout and its prepared Python environment at the original build location. The recording stays in memory. To run the Rust integration test from the repository root with the ALSA speech fixture installed, use the following command.
+
+```bash
+cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml offline_worker_round_trip -- --ignored
+```
+
+On Umbriel with XWayland, the release app displayed “Front Center.” with virtual ALSA input after both manual stop and the ten-second cutoff. Switching focus during transcription cancelled the result and the Python worker exited. Manual testing found incorrect language detection before the selector was added. The release build transcribed the English fixture correctly with English selected. With Russian selected, a synthesized Russian phrase produced Cyrillic text with word errors. Physical microphone accuracy with explicit selection remains unverified.
 
 ### Tauri shortcut on Wayland
 
