@@ -74,6 +74,21 @@ pub fn create(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
+pub fn set_visible(app: &AppHandle, visible: bool) {
+    for label in LABELS {
+        if let Some(window) = app.get_webview_window(label) {
+            let result = if visible {
+                window.show()
+            } else {
+                window.hide()
+            };
+            if let Err(error) = result {
+                eprintln!("Could not change {label} overlay visibility: {error}");
+            }
+        }
+    }
+}
+
 pub fn close(app: &AppHandle) {
     for label in LABELS {
         if let Some(window) = app.get_webview_window(label)

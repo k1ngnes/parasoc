@@ -1,16 +1,20 @@
 use tauri::Manager;
 
 mod overlays;
+mod shortcuts;
 
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             overlays::create(app)?;
+            shortcuts::start(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
-                overlays::close(window.app_handle());
+                let app = window.app_handle();
+                shortcuts::stop(app);
+                overlays::close(app);
             }
         })
         .run(tauri::generate_context!())

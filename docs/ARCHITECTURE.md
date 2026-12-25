@@ -26,7 +26,11 @@ Arrows from core denote dependencies on contracts, not concrete adapters. Main w
 
 ## Tauri prototype
 
-The Tauri 2 host in `apps/desktop/src-tauri` opens the main window and two passive overlays. Rust creates the overlays hidden, configures mouse pass-through and then shows them. Destroying the main window closes both overlays. Linux uses an empty GTK input region because Tao 0.38 can panic on a hidden window without a native surface. On X11 and XWayland, GTK uses override-redirect to position the overlays directly because Umbriel otherwise centered both at the same location. This bypasses normal window manager placement and stacking rules. Other platforms use Tauri’s cursor ignore API. Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Electron continues to use electron-vite and `out`. Cargo manages Rust dependencies alongside the npm workspace. The prototype exposes no application commands and grants no frontend permissions. Packaging is disabled.
+The Tauri 2 host in `apps/desktop/src-tauri` opens the main window and two passive overlays. Rust creates the overlays hidden, configures mouse pass-through and then shows them. Destroying the main window closes both overlays. Linux uses an empty GTK input region because Tao 0.38 can panic on a hidden window without a native surface. On X11 and XWayland, GTK uses override-redirect to position the overlays directly because Umbriel otherwise centered both at the same location. This bypasses normal window manager placement and stacking rules. Other platforms use Tauri’s cursor ignore API.
+
+The Rust host registers `Ctrl+Shift+F9` through `tauri-plugin-global-shortcut`. Each press flips a shared visibility flag and shows or hides both windows. Press and release events are logged for the feasibility study. Registration failures leave the overlays visible and produce a terminal warning. Destroying the main window unregisters the plugin shortcut.
+
+Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Electron continues to use electron-vite and `out`. Cargo manages Rust dependencies alongside the npm workspace. The prototype exposes no application commands and grants no frontend permissions. Packaging is disabled.
 
 ## Proposed desktop migration
 
