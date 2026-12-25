@@ -8,7 +8,7 @@ An open-source desktop streaming companion for interacting with livestreams with
 
 Milestones 0 (Repository) and 1 (Desktop foundation) are complete on Windows. The desktop app in `apps/desktop` provides separate transparent voice and chat placeholders alongside the main window. The placeholders are always on top and configured to pass mouse input through. Press `Ctrl+Shift+F9` to hide or restore both overlays while another application has focus.
 
-[Milestone 1.5](docs/ROADMAP.md#milestone-15-tauri-feasibility) is evaluating moving the desktop app from Electron to Rust and Tauri 2 while keeping React and TypeScript. The Tauri prototype shares the React main window and both overlay views. Both hosts support the visibility shortcut. The voice prototype follows the framework decision.
+[Rust and Tauri 2](docs/adr/0005-tauri-migration.md) are the primary desktop host. Electron remains a runnable reference. [Milestone 2](docs/ROADMAP.md#milestone-2-voice-prototype) starts with a local microphone check. Transcription, review and sending are still planned.
 
 ## Arch Linux development
 

@@ -1,6 +1,6 @@
 # ADR-0007: Use the desktop portal for Wayland shortcuts
 
-Status: Accepted for the Tauri prototype. [ADR-0005](0005-tauri-migration.md) remains proposed.
+Status: Accepted for the [Tauri host](0005-tauri-migration.md).
 
 ## Context
 

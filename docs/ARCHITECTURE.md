@@ -4,13 +4,13 @@ Milestones 0 and 1 provide a verified Windows desktop scaffold and overlay found
 
 ## Stack and boundaries
 
-Electron, React, TypeScript, npm workspaces; Python and faster-whisper for local recognition. Twitch first. [Arch Linux is the primary development target](adr/0006-arch-linux-first.md), with Windows optimization planned later.
+Rust and Tauri 2, React, TypeScript, npm workspaces; Python and faster-whisper for local recognition. Twitch first. [Arch Linux is the primary development target](adr/0006-arch-linux-first.md), with Windows optimization planned later.
 
-The desktop workspace uses electron-vite to build separate main, preload and renderer bundles. The main window and both overlay windows use sandboxed renderers with context isolation enabled and renderer Node integration disabled. The preload script exposes no API yet.
+The Electron reference uses electron-vite to build separate main, preload and renderer bundles. The main window and both overlay windows use sandboxed renderers with context isolation enabled and renderer Node integration disabled. The preload script exposes no API yet.
 
 ```mermaid
 flowchart TD
-  UI[Main UI and separate overlay renderers] <-->|Restricted preload IPC| Main[Electron main / composition root]
+  UI[Main UI] <-->|Scoped commands| Main[Rust host]
   Main --> Core[Application workflows]
   Core --> OS[Platform interfaces]
   Core --> Audio[Audio capture interface]
@@ -19,24 +19,18 @@ flowchart TD
   Speech --> Local[Python faster-whisper adapter]
   Speech --> Cloud[Cloud adapter]
   Chat --> Twitch[Twitch adapter]
-  OS --> Desktop[Electron and platform APIs]
+  OS --> Desktop[Tauri and platform APIs]
 ```
 
 Arrows from core denote dependencies on contracts, not concrete adapters. Main wires implementations together. Keep core independent of Electron, Python and provider SDKs. Audio capture is separate from transcription; exact capture process is undecided. Renderer processes display state and issue restricted commands; privileged operations remain outside renderers.
 
-## Tauri prototype
+## Tauri desktop host
 
 The Tauri 2 host in `apps/desktop/src-tauri` opens the main window and two passive overlays. The main window can still be awaiting compositor placement during setup. On Linux, GTK checks the main window position each frame until it leaves the initial (0, 0) position or 500 ms have elapsed. Rust then selects the current monitor, falling back to the primary monitor if needed. Later navigation and window moves leave the overlays in place. Rust creates the overlays hidden, configures mouse pass-through and then shows them. Destroying the main window closes both overlays. Linux uses an empty GTK input region because Tao 0.38 can panic on a hidden window without a native surface. On X11 and XWayland, GTK uses override-redirect to position the overlays directly because Umbriel otherwise centered both at the same location. This bypasses normal window manager placement and stacking rules. Other platforms use Tauri’s cursor ignore API.
 
 The [shortcut backend](adr/0007-wayland-shortcuts.md) follows the desktop session. Linux checks `XDG_SESSION_TYPE`, using `WAYLAND_DISPLAY` when the session type is inconclusive. The Wayland backend listens asynchronously for portal events matching the session and action ID. Other sessions use `tauri-plugin-global-shortcut`. Both feed the same Rust handler. Each press flips a shared visibility flag and shows or hides both windows. Press and release events are logged for the feasibility study. Registration failures leave the overlays visible and produce a terminal warning. Destroying the main window requests portal session closure or unregisters the plugin shortcut.
 
-Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Electron continues to use electron-vite and `out`. Cargo manages Rust dependencies alongside the npm workspace. The prototype exposes no application commands and grants no frontend permissions. Packaging is disabled.
-
-## Proposed desktop migration
-
-[ADR-0005](adr/0005-tauri-migration.md) proposes replacing the Electron main process and preload bridge with a Rust host and Tauri 2 commands. The main window and both overlays would reuse the React and TypeScript frontend. Rust would own window lifecycle and shortcuts. Keep privileged operations in the host, restrict commands to the windows that need them and validate callers and inputs.
-
-The diagram and repository layout describe the Electron design pending the [Milestone 1.5 evaluation](ROADMAP.md#milestone-15-tauri-feasibility).
+Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Electron continues to use electron-vite and `out`. Cargo manages Rust dependencies alongside the npm workspace. Packaging is disabled.
 
 ## Workflows
 
@@ -59,7 +53,7 @@ Enable context isolation and sandboxing where practical; disable renderer Node i
 ## Intended repository layout
 
 ```text
-apps/desktop/        Electron main, preload, React renderers
+apps/desktop/        Tauri Rust host, React renderer and Electron reference
 packages/core/       Provider-independent workflows and contracts
 packages/providers/ Streaming and speech adapters
 packages/shared/    Shared types when justified

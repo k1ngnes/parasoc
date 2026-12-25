@@ -26,7 +26,7 @@ If documentation conflicts with the codebase, report the discrepancy rather than
 
 ## Established technical decisions
 
-- Desktop framework: Electron.
+- Desktop framework: Rust and Tauri 2. Keep Electron runnable as a reference.
 - Frontend: React and TypeScript.
 - Primary development and MVP target: Arch Linux.
 - Later targets: Windows compatibility and optimization, then macOS.
@@ -53,6 +53,7 @@ If documentation conflicts with the codebase, report the discrepancy rather than
 
 ## Security requirements
 
+- Scope Tauri commands to local windows that need them and validate callers and inputs.
 - Keep Electron renderer Node.js integration disabled.
 - Enable context isolation.
 - Expose narrowly scoped preload APIs.
@@ -108,7 +109,7 @@ Do not silently expand the scope of a task or introduce unrelated refactoring.
 The following decisions require further evaluation:
 
 - Cloud speech recognition provider.
-- Python–Electron communication protocol.
+- Python–Rust communication protocol.
 - Audio capture implementation.
 - Settings persistence mechanism.
 - Hotkey activation behavior.

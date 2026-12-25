@@ -4,7 +4,7 @@ Read PRODUCT.md, ARCHITECTURE.md, ROADMAP.md and the ADRs before proposing chang
 
 ## Established decisions
 
-Parasoc is an open-source cross-platform streaming companion. [Arch Linux first](adr/0006-arch-linux-first.md), followed by Windows compatibility and optimization, then macOS. Electron, React, TypeScript, npm workspaces, Git/GitHub. Twitch first, future YouTube Live and Kick. One active channel. Separate voice and chat windows. User-selectable local and cloud speech recognition; Python/faster-whisper locally.
+Parasoc is an open-source cross-platform streaming companion. [Arch Linux first](adr/0006-arch-linux-first.md), followed by Windows compatibility and optimization, then macOS. Rust and Tauri 2, React, TypeScript, npm workspaces, Git/GitHub. Twitch first, future YouTube Live and Kick. One active channel. Separate voice and chat windows. User-selectable local and cloud speech recognition; Python/faster-whisper locally.
 
 Parasoc uses the [MIT License](../LICENSE).
 
@@ -18,7 +18,7 @@ For a delegated Codex increment, ask `parasoc-planner` for one roadmap change an
 
 Milestones 0 and 1 are complete. The desktop app provides passive voice and chat placeholder windows with click-through and a global `Ctrl+Shift+F9` visibility toggle. Type checking and the production build passed. Windows smoke checks for the overlay pilot passed in dev and built preview. Manual borderless-windowed game tests confirmed overlay visibility, mouse pass-through and keyboard focus during both visibility transitions. See the [README](../README.md#windows-development) for verification details.
 
-Milestone 1.5 is current. The [Rust and Tauri 2 migration](adr/0005-tauri-migration.md) is proposed. The Tauri main window and both passive overlays passed development and release smoke checks on XWayland with a [WebKit workaround](../README.md#arch-linux-development). Electron overlay visibility remains unresolved on Umbriel. Milestone 2 covers audio capture, local faster-whisper transcription, preview, approval and cancellation after the framework decision.
+Milestone 2 is current. [Rust and Tauri 2](adr/0005-tauri-migration.md) are primary. Electron remains a reference. The Tauri main window and both passive overlays passed development and release smoke checks on XWayland with a [WebKit workaround](../README.md#arch-linux-development). Electron overlay visibility remains unresolved on Umbriel. Microphone capture, transcription and review are planned.
 
 ## Open decisions
 
@@ -26,4 +26,4 @@ Cloud vendor, audio capture ownership, Python transport, persistence, OAuth deta
 
 ## Suggested first message in new chat
 
-Continue Milestone 1.5 by testing the [Wayland portal shortcut](adr/0007-wayland-shortcuts.md) with a native Wayland app and Terraria focused on Arch Linux. Passive overlay visibility and click-through passed manual testing. Check focus and click-through after each restore, and review press and release logs. Record the display backend and rendering settings.
+Continue Milestone 2 by implementing the default microphone check on Arch Linux. Plan the local faster-whisper transport and review ADR-0003 before implementing transcription. Keep resource and shortcut comparisons on the follow-up list.
