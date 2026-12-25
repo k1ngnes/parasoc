@@ -2,10 +2,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
+#[cfg(target_os = "linux")]
+mod portal;
+
 const TOGGLE: &str = "Ctrl+Shift+F9";
 
 enum Registration {
     Plugin,
+    #[cfg(target_os = "linux")]
+    Portal(tokio::sync::watch::Sender<()>),
 }
 
 struct Toggle {
@@ -26,6 +31,16 @@ pub fn start(app: &AppHandle) {
     let toggle = Toggle {
         visible: AtomicBool::new(true),
     };
+    #[cfg(target_os = "linux")]
+    if portal::use_portal(
+        std::env::var("XDG_SESSION_TYPE").ok().as_deref(),
+        std::env::var_os("WAYLAND_DISPLAY").is_some_and(|s| !s.is_empty()),
+    ) {
+        let (stop, stopped) = tokio::sync::watch::channel(());
+        app.manage(Registration::Portal(stop));
+        tauri::async_runtime::spawn(portal::run(app.clone(), toggle, stopped));
+        return;
+    }
 
     let plugin = tauri_plugin_global_shortcut::Builder::new().build();
     if let Err(error) = app.plugin(plugin) {
@@ -49,6 +64,10 @@ pub fn stop(app: &AppHandle) {
             if let Err(error) = app.global_shortcut().unregister(TOGGLE) {
                 eprintln!("Could not unregister {TOGGLE}: {error}");
             }
+        }
+        #[cfg(target_os = "linux")]
+        Some(Registration::Portal(stop)) => {
+            let _ = stop.send(());
         }
         None => {}
     }

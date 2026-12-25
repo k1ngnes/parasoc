@@ -26,4 +26,4 @@ Cloud vendor, audio capture ownership, Python transport, persistence, OAuth deta
 
 ## Suggested first message in new chat
 
-Continue Milestone 1.5 by testing the visibility shortcut with a native Wayland app and Terraria focused on Arch Linux. Passive overlay visibility and click-through passed manual testing. Check focus and click-through after each restore, and review press and release logs. Record the display backend and rendering settings.
+Continue Milestone 1.5 by testing the [Wayland portal shortcut](adr/0007-wayland-shortcuts.md) with a native Wayland app and Terraria focused on Arch Linux. Passive overlay visibility and click-through passed manual testing. Check focus and click-through after each restore, and review press and release logs. Record the display backend and rendering settings.

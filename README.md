@@ -35,7 +35,19 @@ Manual Arch Linux testing confirmed Tauri overlay visibility and click-through b
 
 With the original X11 shortcut backend on Umbriel, the shortcut worked while Parasoc or Terraria had focus and failed with other Linux apps focused. Their individual display backends were not confirmed. Simulated X11 input also produced inconsistent press and release counts.
 
-Test `Ctrl+Shift+F9` with Parasoc focused, then a native Wayland application, then a windowed or borderless game. Both overlays should hide or return together. Check keyboard focus and click-through after each restore. The terminal logs `Pressed` and `Released` for this shortcut. Check for missing or repeated events, including when holding F9. Close Parasoc before testing Electron so the two hosts do not compete for the shortcut.
+### Tauri shortcut on Wayland
+
+For an unbundled checkout, build the release binary above once and run the following from the repository root before testing either build.
+
+```bash
+sh apps/desktop/scripts/install-portal-entry.sh
+```
+
+The portal needs a desktop entry to identify the host app. This script creates a hidden entry at `${XDG_DATA_HOME:-$HOME/.local/share}/applications/dev.parasoc.desktop.desktop` and refuses to overwrite an existing file. The first `.desktop` belongs to the Tauri ID. Remove this file to uninstall the development entry or before reinstalling after moving the checkout. Restart Parasoc after installation. Umbriel assigned `Ctrl+Shift+F9` to the development build and reused it for the release build. Two release-build activations produced two ordered press and release pairs. Both restored overlays retained their positions and empty input regions. The focused application was not independently verified.
+
+Parasoc uses the desktop GlobalShortcuts portal even with `GDK_BACKEND=x11`. Approve “Show or hide Parasoc overlays” if prompted. The requested shortcut is `Ctrl+Shift+F9`. Check the terminal for `Wayland overlay shortcut` and use the combination assigned by the desktop. If registration fails, check that the desktop portal supports GlobalShortcuts and that the shortcut is allowed. Restart Parasoc after changing settings. X11 sessions, Windows and macOS use the Tauri plugin.
+
+Test the assigned shortcut with Parasoc focused, then a native Wayland application, then a windowed or borderless game. Both overlays should hide or return together. Check keyboard focus and click-through after each restore. The terminal logs `Pressed` and `Released` for this shortcut. Check for missing or repeated events, including when holding F9. Close Parasoc before testing Electron so the two hosts do not compete for the shortcut.
 
 ### Electron comparison
 
