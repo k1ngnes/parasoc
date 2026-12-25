@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="./assets/branding/logo.png"
+       alt="Parasoc Logo"
+       width="400" />
+</p>
+
 # Parasoc
 
 An open-source desktop streaming companion for interacting with livestreams without interrupting gameplay.
