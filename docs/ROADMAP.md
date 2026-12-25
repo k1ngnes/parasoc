@@ -19,7 +19,7 @@ Milestones 0 and 1 are complete and verified on Windows x64. See the [README](..
 
 The [migration proposal](adr/0005-tauri-migration.md) is under evaluation. Keep the Electron build runnable throughout. The shared React main window passed Tauri development and release checks on XWayland. See the [Arch Linux results](../README.md#arch-linux-development) for the WebKit workaround and unresolved Electron overlay visibility issue. Record the session, compositor, display backend and rendering settings for each comparison.
 
-1. Recreate both transparent, frameless, always-on-top overlays. Check mouse pass-through and focus at launch. Closing the main window should close both overlays and release the shortcut.
+1. Both passive Tauri overlays passed XWayland geometry, input region, focus hint and shutdown checks. Verify click-through during gameplay. Implement the global visibility shortcut and check that closing the main window releases it.
 2. Test both builds in the same windowed or borderless game on Arch Linux. Toggle both overlays repeatedly with `Ctrl+Shift+F9`. Verify that the game retains keyboard focus and receives mouse clicks after each restore.
 3. Log shortcut press and release events during gameplay to assess hold-to-record reliability. Record missed or repeated events. Leave microphone capture for Milestone 2.
 4. Compare idle CPU and memory use with overlays visible and hidden. Use production builds on the same machine, include child processes and record the measurement method and results.

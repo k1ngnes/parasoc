@@ -8,7 +8,7 @@ An open-source desktop streaming companion for interacting with livestreams with
 
 Milestones 0 (Repository) and 1 (Desktop foundation) are complete on Windows. The desktop app in `apps/desktop` provides separate transparent voice and chat placeholders alongside the main window. The placeholders are always on top and configured to pass mouse input through. Press `Ctrl+Shift+F9` to hide or restore both overlays while another application has focus.
 
-[Milestone 1.5](docs/ROADMAP.md#milestone-15-tauri-feasibility) is evaluating moving the desktop app from Electron to Rust and Tauri 2 while keeping React and TypeScript. The Tauri prototype shares the React main window. Overlays and shortcuts remain Electron-only. The voice prototype follows the framework decision.
+[Milestone 1.5](docs/ROADMAP.md#milestone-15-tauri-feasibility) is evaluating moving the desktop app from Electron to Rust and Tauri 2 while keeping React and TypeScript. The Tauri prototype shares the React main window and both overlay views. The visibility shortcut remains Electron-only. The voice prototype follows the framework decision.
 
 ## Arch Linux development
 
@@ -29,7 +29,9 @@ npm run tauri --workspace apps/desktop -- build --no-bundle
 GDK_BACKEND=x11 WEBKIT_DISABLE_DMABUF_RENDERER=1 ./apps/desktop/src-tauri/target/release/parasoc
 ```
 
-Native Wayland rendering remains unverified. For the Electron comparison, run the following after `npm ci`.
+With these settings on Umbriel, development and release checks found two separate 260 × 64 overlays with a 20-pixel gap. XWayland reported empty mouse input regions and disabled input focus for both. The main window held focus and closing it exited the app. Release window captures showed the voice and chat labels.
+
+To verify gameplay, open a windowed or borderless game behind both overlays. Check that each label stays visible, clicks reach the game through each label and keyboard input stays in the game. These checks and native Wayland rendering remain unverified. For the Electron comparison, run the following after `npm ci`.
 
 ```bash
 npm run electron:install --workspace apps/desktop
