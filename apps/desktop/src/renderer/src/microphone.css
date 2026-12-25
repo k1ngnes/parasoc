@@ -1,0 +1,41 @@
+body:has(.mic) { margin: 0; background: #101623; }
+.mic {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  color: #eef4fc;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+.mic section { padding: 2rem; max-width: 27rem; }
+.mic strong { letter-spacing: .08em; color: #82e2d2; }
+.mic h1 { line-height: 1.15; margin: .6rem 0; }
+.mic p, .mic small { color: #bdc9dc; }
+.mic [role=status] {
+  margin: 1.5rem 0;
+  background: #202b40;
+  padding: 1rem;
+  border-radius: .75rem;
+}
+.mic .active::before {
+  content: '';
+  display: inline-block;
+  margin-right: .65rem;
+  background: #ff657d;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+}
+.mic [role=alert] { color: #ffaab6; }
+.mic button {
+  background: #82e2d2;
+  color: #101623;
+  border: none;
+  border-radius: .6rem;
+  padding: .65rem 1.2rem;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.mic button + button { margin-left: .65rem; background: #d7e1ef; }
+.mic button:disabled { opacity: .55; cursor: default; }
+.mic small { display: block; margin-top: 1.25rem; }

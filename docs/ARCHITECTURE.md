@@ -22,7 +22,7 @@ flowchart TD
   OS --> Desktop[Tauri and platform APIs]
 ```
 
-Arrows from core denote dependencies on contracts, not concrete adapters. Main wires implementations together. Keep core independent of Electron, Python and provider SDKs. Audio capture is separate from transcription; exact capture process is undecided. Renderer processes display state and issue restricted commands; privileged operations remain outside renderers.
+Arrows from core denote dependencies on contracts, not concrete adapters. Main wires implementations together. Keep core independent of Electron, Python and provider SDKs. Audio capture is separate from transcription; the Rust host owns microphone access. Renderer processes display state and issue restricted commands; privileged operations remain outside renderers.
 
 ## Tauri desktop host
 
@@ -31,6 +31,10 @@ The Tauri 2 host in `apps/desktop/src-tauri` opens the main window and two passi
 The [shortcut backend](adr/0007-wayland-shortcuts.md) follows the desktop session. Linux checks `XDG_SESSION_TYPE`, using `WAYLAND_DISPLAY` when the session type is inconclusive. The Wayland backend listens asynchronously for portal events matching the session and action ID. Other sessions use `tauri-plugin-global-shortcut`. Both feed the same Rust handler. Each press flips a shared visibility flag and shows or hides both windows. Press and release events are logged for the feasibility study. Registration failures leave the overlays visible and produce a terminal warning. Destroying the main window requests portal session closure or unregisters the plugin shortcut.
 
 Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Electron continues to use electron-vite and `out`. Cargo manages Rust dependencies alongside the npm workspace. Packaging is disabled.
+
+## Microphone check
+
+[ADR-0008](adr/0008-microphone-check.md) covers the first capture increment. Only the local main window has the `microphone-check` permission. Rust validates the caller, requires a visible and focused window to start, and runs a single CPAL stream on a blocking worker. A Tauri channel reports startup. The start command resolves when capture finishes, returning elapsed milliseconds and peak percentage or a cancelled result. The end command accepts a boolean cancellation flag. The overlays have no microphone permissions.
 
 ## Workflows
 

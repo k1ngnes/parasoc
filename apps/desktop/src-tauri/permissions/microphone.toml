@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "microphone-check"
+description = "Run a bounded microphone check and stop or discard its result."
+commands.allow = ["start_check", "end_check"]

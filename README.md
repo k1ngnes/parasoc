@@ -12,7 +12,7 @@ Milestones 0 (Repository) and 1 (Desktop foundation) are complete on Windows. Th
 
 ## Arch Linux development
 
-Use Node.js and npm, stable Rust via rustup, and the [Tauri Linux prerequisites](https://v2.tauri.app/start/prerequisites/) including WebKitGTK 4.1. Run from the repository root.
+Use Node.js and npm, stable Rust via rustup, and the [Tauri Linux prerequisites](https://v2.tauri.app/start/prerequisites/) including WebKitGTK 4.1. CPAL also needs `alsa-lib` and `pkgconf` on Arch Linux. Run from the repository root.
 
 ```bash
 npm ci
@@ -36,6 +36,14 @@ With these settings on Umbriel, development and release checks found two separat
 Manual Arch Linux testing confirmed Tauri overlay visibility and click-through both in and out of a game before the shortcut was added. Native Wayland rendering remains unverified.
 
 With the original X11 shortcut backend on Umbriel, the shortcut worked while Parasoc or Terraria had focus and failed with other Linux apps focused. Their individual display backends were not confirmed. Simulated X11 input also produced inconsistent press and release counts.
+
+### Microphone check
+
+In the Tauri main window, choose **Start recording**, speak and select **Stop**. The check ends automatically after 10 seconds. Look for an elapsed time and a peak level above zero. **Cancel** discards the result. Switching windows, reloading or closing the main window cancels capture. Try starting again after cancellation.
+
+Only the default input is used. Samples are discarded immediately after measuring the peak. No audio files, network requests or transcripts are produced by this check. If opening the device fails, check the system default input and microphone access, then retry. The overlay shortcut controls visibility only.
+
+Release checks on Umbriel with XWayland and an isolated ALSA null input verified recording status, stop, cancellation, restart, the 10-second limit and cancellation on focus loss. An unavailable input produced a visible error with the option to retry. Physical microphone capture remains unverified.
 
 ### Tauri shortcut on Wayland
 

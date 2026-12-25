@@ -110,7 +110,7 @@ The following decisions require further evaluation:
 
 - Cloud speech recognition provider.
 - Python–Rust communication protocol.
-- Audio capture implementation.
+- Transcription audio format and device selection.
 - Settings persistence mechanism.
 - Hotkey activation behavior.
 - Testing framework.

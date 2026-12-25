@@ -18,12 +18,12 @@ For a delegated Codex increment, ask `parasoc-planner` for one roadmap change an
 
 Milestones 0 and 1 are complete. The desktop app provides passive voice and chat placeholder windows with click-through and a global `Ctrl+Shift+F9` visibility toggle. Type checking and the production build passed. Windows smoke checks for the overlay pilot passed in dev and built preview. Manual borderless-windowed game tests confirmed overlay visibility, mouse pass-through and keyboard focus during both visibility transitions. See the [README](../README.md#windows-development) for verification details.
 
-Milestone 2 is current. [Rust and Tauri 2](adr/0005-tauri-migration.md) are primary. Electron remains a reference. The Tauri main window and both passive overlays passed development and release smoke checks on XWayland with a [WebKit workaround](../README.md#arch-linux-development). Electron overlay visibility remains unresolved on Umbriel. Microphone capture, transcription and review are planned.
+Milestone 2 is current. [Rust and Tauri 2](adr/0005-tauri-migration.md) are primary. Electron remains a reference. The Tauri main window and both passive overlays passed development and release smoke checks on XWayland with a [WebKit workaround](../README.md#arch-linux-development). Electron overlay visibility remains unresolved on Umbriel. The main window provides a [microphone check](adr/0008-microphone-check.md). Transcription and review remain planned.
 
 ## Open decisions
 
-Cloud vendor, audio capture ownership, Python transport, persistence, OAuth details, hotkey toggle vs hold, packaging and testing tools. SQLite and WebSocket transport were suggestions, not binding decisions. Electron globalShortcut does not provide key-release callbacks.
+Cloud vendor, audio format, Python transport, persistence, OAuth details, hotkey toggle vs hold, packaging and testing tools. SQLite and WebSocket transport were suggestions, not binding decisions. Electron globalShortcut does not provide key-release callbacks.
 
 ## Suggested first message in new chat
 
-Continue Milestone 2 by implementing the default microphone check on Arch Linux. Plan the local faster-whisper transport and review ADR-0003 before implementing transcription. Keep resource and shortcut comparisons on the follow-up list.
+Continue Milestone 2 by verifying the default microphone check on Arch Linux. Plan the local faster-whisper transport and review ADR-0003 before implementing transcription. Keep resource and shortcut comparisons on the follow-up list.

@@ -1,3 +1,5 @@
+import { isTauri } from '@tauri-apps/api/core'
+import { MicrophoneCheck } from './MicrophoneCheck'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
@@ -12,8 +14,12 @@ if (overlayTitle) document.title = `Parasoc — ${overlayTitle}`
 
 createRoot(root).render(
   <StrictMode>
-    <main className={overlayTitle ? 'overlay' : undefined}>
-      <h1>{overlayTitle ?? 'Parasoc'}</h1>
-    </main>
+    {!overlayTitle && isTauri() ? (
+      <MicrophoneCheck />
+    ) : (
+      <main className={overlayTitle ? 'overlay' : undefined}>
+        <h1>{overlayTitle ?? 'Parasoc'}</h1>
+      </main>
+    )}
   </StrictMode>
 )

@@ -1,5 +1,6 @@
 use tauri::{Manager, WebviewWindow};
 
+mod microphone;
 mod overlays;
 mod shortcuts;
 
@@ -40,6 +41,18 @@ fn start_when_placed(main: &WebviewWindow) -> tauri::Result<()> {
 
 pub fn run() {
     tauri::Builder::default()
+        .manage(microphone::Check::default())
+        .invoke_handler(tauri::generate_handler![
+            microphone::start_check,
+            microphone::end_check
+        ])
+        .on_page_load(|view, payload| {
+            if view.label() == "main"
+                && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
+            {
+                view.state::<microphone::Check>().cancel();
+            }
+        })
         .setup(|app| {
             if let Some(main) = app.get_webview_window("main") {
                 #[cfg(target_os = "linux")]
@@ -50,7 +63,16 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+            if window.label() != "main" {
+                return;
+            }
+            if matches!(
+                event,
+                tauri::WindowEvent::Focused(false) | tauri::WindowEvent::Destroyed
+            ) {
+                window.state::<microphone::Check>().cancel();
+            }
+            if matches!(event, tauri::WindowEvent::Destroyed) {
                 let app = window.app_handle();
                 shortcuts::stop(app);
                 overlays::close(app);
