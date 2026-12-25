@@ -26,7 +26,7 @@ Arrows from core denote dependencies on contracts, not concrete adapters. Main w
 
 ## Tauri prototype
 
-The Tauri 2 host in `apps/desktop/src-tauri` opens the main window and two passive overlays. Rust creates the overlays hidden, configures mouse pass-through and then shows them. Destroying the main window closes both overlays. Linux uses an empty GTK input region because Tao 0.38 can panic on a hidden window without a native surface. On X11 and XWayland, GTK uses override-redirect to position the overlays directly because Umbriel otherwise centered both at the same location. This bypasses normal window manager placement and stacking rules. Other platforms use Tauri’s cursor ignore API.
+The Tauri 2 host in `apps/desktop/src-tauri` opens the main window and two passive overlays. The main window can still be awaiting compositor placement during setup. On Linux, GTK checks the main window position each frame until it leaves the initial (0, 0) position or 500 ms have elapsed. Rust then selects the current monitor, falling back to the primary monitor if needed. Later navigation and window moves leave the overlays in place. Rust creates the overlays hidden, configures mouse pass-through and then shows them. Destroying the main window closes both overlays. Linux uses an empty GTK input region because Tao 0.38 can panic on a hidden window without a native surface. On X11 and XWayland, GTK uses override-redirect to position the overlays directly because Umbriel otherwise centered both at the same location. This bypasses normal window manager placement and stacking rules. Other platforms use Tauri’s cursor ignore API.
 
 The [shortcut backend](adr/0007-wayland-shortcuts.md) follows the desktop session. Linux checks `XDG_SESSION_TYPE`, using `WAYLAND_DISPLAY` when the session type is inconclusive. The Wayland backend listens asynchronously for portal events matching the session and action ID. Other sessions use `tauri-plugin-global-shortcut`. Both feed the same Rust handler. Each press flips a shared visibility flag and shows or hides both windows. Press and release events are logged for the feasibility study. Registration failures leave the overlays visible and produce a terminal warning. Destroying the main window requests portal session closure or unregisters the plugin shortcut.
 
@@ -46,7 +46,7 @@ Chat: authenticate, select channel, subscribe to normalized messages, display th
 
 ## Desktop windows and overlays
 
-The desktop foundation creates separate voice and chat windows in the primary display's work area. Each shares the main window's renderer bundle and selects its placeholder through an `overlay` query parameter. The windows are frameless, transparent, always on top, non-focusable and click-through.
+The Electron desktop foundation creates separate voice and chat windows in the primary display's work area. Each shares the main window's renderer bundle and selects its placeholder through an `overlay` query parameter. The windows are frameless, transparent, always on top, non-focusable and click-through.
 
 Main owns both windows and registers the global `Ctrl+Shift+F9` visibility shortcut after their initial renderer load attempts finish. The shortcut toggles a shared visibility state and uses `hide()` and `showInactive()` to hide or restore the surviving overlays. Main destroys the overlays and unregisters the shortcut when the main window closes. The shortcut is handled directly in the main process.
 

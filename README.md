@@ -29,6 +29,8 @@ npm run tauri --workspace apps/desktop -- build --no-bundle
 GDK_BACKEND=x11 WEBKIT_DISABLE_DMABUF_RENDERER=1 ./apps/desktop/src-tauri/target/release/parasoc
 ```
 
+Tauri places both overlays near the upper-right corner of the monitor where the main window opens. Moving the main window later leaves the overlays in place. If the startup monitor is unavailable, Tauri uses the primary monitor. On Umbriel with XWayland, release launches on the left 1920 × 1080 and right 2560 × 1440 displays each placed both overlays on the same display as the main window, 20 pixels from the right edge.
+
 With these settings on Umbriel, development and release checks found two separate 260 × 64 overlays with a 20-pixel gap. XWayland reported empty mouse input regions and disabled input focus for both. The main window held focus and closing it exited the app. Release window captures showed the voice and chat labels.
 
 Manual Arch Linux testing confirmed Tauri overlay visibility and click-through both in and out of a game before the shortcut was added. Native Wayland rendering remains unverified.

@@ -1,4 +1,4 @@
-use tauri::{App, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const LABELS: [&str; 2] = ["voice", "chat"];
 
@@ -11,13 +11,13 @@ fn layout(width: f64, height: f64) -> (f64, f64, f64, f64) {
     (width - inset - w, gap, w, h)
 }
 
-pub fn create(app: &App) -> tauri::Result<()> {
-    let Some(monitor) = app.primary_monitor()?.or_else(|| {
-        app.get_webview_window("main")?
-            .current_monitor()
-            .ok()
-            .flatten()
-    }) else {
+pub fn create(main: &WebviewWindow) -> tauri::Result<()> {
+    let app = main.app_handle();
+    let monitor = match main.current_monitor() {
+        Ok(Some(monitor)) => Some(monitor),
+        _ => app.primary_monitor()?,
+    };
+    let Some(monitor) = monitor else {
         eprintln!("No monitor available for overlays");
         return Ok(());
     };
