@@ -8,7 +8,36 @@ An open-source desktop streaming companion for interacting with livestreams with
 
 Milestones 0 (Repository) and 1 (Desktop foundation) are complete on Windows. The desktop app in `apps/desktop` provides separate transparent voice and chat placeholders alongside the main window. The placeholders are always on top and configured to pass mouse input through. Press `Ctrl+Shift+F9` to hide or restore both overlays while another application has focus.
 
-[Milestone 1.5](docs/ROADMAP.md#milestone-15-tauri-feasibility) will evaluate moving the desktop app from Electron to Rust and Tauri 2 while keeping React and TypeScript. The existing Electron build is verified on Windows. Arch Linux compatibility is still unverified. The voice prototype follows the framework decision.
+[Milestone 1.5](docs/ROADMAP.md#milestone-15-tauri-feasibility) is evaluating moving the desktop app from Electron to Rust and Tauri 2 while keeping React and TypeScript. The Tauri prototype shares the React main window. Overlays and shortcuts remain Electron-only. The voice prototype follows the framework decision.
+
+## Arch Linux development
+
+Use Node.js and npm, stable Rust via rustup, and the [Tauri Linux prerequisites](https://v2.tauri.app/start/prerequisites/) including WebKitGTK 4.1. Run from the repository root.
+
+```bash
+npm ci
+npm run tauri --workspace apps/desktop -- dev
+```
+
+The workspace CLI starts Vite on `127.0.0.1:1420` and Cargo builds the Rust host. Close the development window before testing the release build.
+
+On Umbriel (Wayland session), the XWayland development window opened blank with GBM buffer errors. These per-launch settings worked for both builds. Each displayed the React heading and exited cleanly after a close request.
+
+```bash
+GDK_BACKEND=x11 WEBKIT_DISABLE_DMABUF_RENDERER=1 npm run tauri --workspace apps/desktop -- dev
+npm run tauri --workspace apps/desktop -- build --no-bundle
+GDK_BACKEND=x11 WEBKIT_DISABLE_DMABUF_RENDERER=1 ./apps/desktop/src-tauri/target/release/parasoc
+```
+
+Native Wayland rendering remains unverified. For the Electron comparison, run the following after `npm ci`.
+
+```bash
+npm run electron:install --workspace apps/desktop
+npm run build --workspace apps/desktop
+./node_modules/.bin/electron --ozone-platform=x11 --disable-gpu ./apps/desktop
+```
+
+Electron created all three windows on XWayland, but the overlays were reported invisible despite being mapped. Gameplay behavior on Arch Linux remains unresolved.
 
 ## Windows development
 

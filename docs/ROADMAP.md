@@ -17,7 +17,7 @@ Milestones 0 and 1 are complete and verified on Windows x64. See the [README](..
 
 ## Milestone 1.5: Tauri feasibility
 
-The [migration proposal](adr/0005-tauri-migration.md) is under evaluation. Keep the Electron build runnable throughout. Run Electron on Arch Linux first and record the desktop environment, compositor, session type and any baseline failures. Then load the existing React and TypeScript UI in a Tauri 2 main window on the same setup. Verify startup and shutdown in development and release builds before adding overlays.
+The [migration proposal](adr/0005-tauri-migration.md) is under evaluation. Keep the Electron build runnable throughout. The shared React main window passed Tauri development and release checks on XWayland. See the [Arch Linux results](../README.md#arch-linux-development) for the WebKit workaround and unresolved Electron overlay visibility issue. Record the session, compositor, display backend and rendering settings for each comparison.
 
 1. Recreate both transparent, frameless, always-on-top overlays. Check mouse pass-through and focus at launch. Closing the main window should close both overlays and release the shortcut.
 2. Test both builds in the same windowed or borderless game on Arch Linux. Toggle both overlays repeatedly with `Ctrl+Shift+F9`. Verify that the game retains keyboard focus and receives mouse clicks after each restore.

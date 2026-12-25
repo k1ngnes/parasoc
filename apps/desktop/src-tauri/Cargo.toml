@@ -1,0 +1,16 @@
+[package]
+name = "parasoc"
+version = "0.0.0"
+description = "Parasoc desktop streaming companion"
+license = "MIT"
+edition = "2024"
+rust-version = "1.92"
+
+[lib]
+name = "parasoc_lib"
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }

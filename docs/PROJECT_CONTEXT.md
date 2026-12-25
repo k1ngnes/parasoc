@@ -18,7 +18,7 @@ For a delegated Codex increment, ask `parasoc-planner` for one roadmap change an
 
 Milestones 0 and 1 are complete. The desktop app provides passive voice and chat placeholder windows with click-through and a global `Ctrl+Shift+F9` visibility toggle. Type checking and the production build passed. Windows smoke checks for the overlay pilot passed in dev and built preview. Manual borderless-windowed game tests confirmed overlay visibility, mouse pass-through and keyboard focus during both visibility transitions. See the [README](../README.md#windows-development) for verification details.
 
-Milestone 1.5 is current. The [Rust and Tauri 2 migration](adr/0005-tauri-migration.md) is proposed. Establish an Electron baseline on Arch Linux for the [framework comparison](ROADMAP.md#milestone-15-tauri-feasibility). Milestone 2 covers audio capture, local faster-whisper transcription, preview, approval and cancellation after the framework decision.
+Milestone 1.5 is current. The [Rust and Tauri 2 migration](adr/0005-tauri-migration.md) is proposed. The Tauri main window passed development and release smoke checks on XWayland with a [WebKit workaround](../README.md#arch-linux-development). Electron overlay visibility remains unresolved on Umbriel. Milestone 2 covers audio capture, local faster-whisper transcription, preview, approval and cancellation after the framework decision.
 
 ## Open decisions
 
@@ -26,4 +26,4 @@ Cloud vendor, audio capture ownership, Python transport, persistence, OAuth deta
 
 ## Suggested first message in new chat
 
-Start Milestone 1.5 with a Tauri 2 main window on Arch Linux that reuses the React and TypeScript frontend. Propose the smallest setup that preserves the working Electron build. Explain the Rust toolchain and how to verify startup and shutdown before adding overlays.
+Continue Milestone 1.5 by planning the first passive Tauri overlay on Arch Linux. Compare its visibility, placement and focus behavior with Electron on the same desktop. Record the display backend and rendering settings.

@@ -24,6 +24,10 @@ flowchart TD
 
 Arrows from core denote dependencies on contracts, not concrete adapters. Main wires implementations together. Keep core independent of Electron, Python and provider SDKs. Audio capture is separate from transcription; exact capture process is undecided. Renderer processes display state and issue restricted commands; privileged operations remain outside renderers.
 
+## Tauri prototype
+
+The Tauri 2 host in `apps/desktop/src-tauri` opens one main window. Standalone Vite builds the existing React renderer into `apps/desktop/dist`. Electron continues to use electron-vite and `out`. Cargo manages Rust dependencies alongside the npm workspace. The prototype exposes no application commands and grants no frontend permissions. Packaging is disabled.
+
 ## Proposed desktop migration
 
 [ADR-0005](adr/0005-tauri-migration.md) proposes replacing the Electron main process and preload bridge with a Rust host and Tauri 2 commands. The main window and both overlays would reuse the React and TypeScript frontend. Rust would own window lifecycle and shortcuts. Keep privileged operations in the host, restrict commands to the windows that need them and validate callers and inputs.

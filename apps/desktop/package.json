@@ -9,13 +9,17 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && tsc --noEmit -p tsconfig.web.json --composite false",
     "build": "npm run typecheck && electron-vite build",
     "start": "electron-vite preview --skipBuild",
-    "electron:install": "install-electron"
+    "electron:install": "install-electron",
+    "tauri": "tauri",
+    "ui:dev": "vite",
+    "ui:build": "npm run typecheck && vite build"
   },
   "dependencies": {
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
